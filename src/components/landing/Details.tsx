@@ -1,84 +1,40 @@
-interface DetailItem {
-  title: string;
-  description: string;
-}
+import {
+  LandExport,
+  LandLock,
+  LandPulse,
+  LandShield,
+  NavMoon,
+  NavNotifications,
+} from "@/components/icons";
+import type { Icon } from "@/components/icons";
+import { IconDot, SectionHead } from "./Section";
 
-const details: DetailItem[] = [
-  {
-    title: "Private by default",
-    description:
-      "Only members of your workspace can view your forms and submissions.",
-  },
-  {
-    title: "Sign in securely",
-    description:
-      "Use email and password or Google. Passwords are securely hashed, and connections use HTTPS.",
-  },
-  {
-    title: "Stay in control",
-    description:
-      "Export your information and manage your account from one place.",
-  },
-  {
-    title: "Keep your team informed",
-    description:
-      "Receive updates for invitations, form activity, and new submissions.",
-  },
-  {
-    title: "Work your way",
-    description:
-      "Choose the light or dark theme that feels right for your workspace.",
-  },
-  {
-    title: "Know what’s running",
-    description:
-      "Check our public status page whenever you need an availability update.",
-  },
+const details: { icon: Icon; title: string; description: string }[] = [
+  { icon: LandLock, title: "Private by default", description: "Only members of your workspace can see your forms and submissions." },
+  { icon: LandShield, title: "Sign in securely", description: "Email and password or Google. Passwords are hashed and connections use HTTPS." },
+  { icon: LandExport, title: "Stay in control", description: "Export your data and manage your account from one place." },
+  { icon: NavNotifications, title: "Keep your team informed", description: "Updates for invitations, form activity and new submissions." },
+  { icon: NavMoon, title: "Work your way", description: "Pick the light or dark theme that suits you." },
+  { icon: LandPulse, title: "Know what’s running", description: "Check the public status page whenever you need it." },
 ];
 
 export default function Details() {
   return (
-    <section className="relative w-full bg-background py-24 md:py-32 lg:py-40">
-      <div className="mx-auto flex max-w-content flex-col items-center px-4 md:px-6">
-         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <h2 className="text-3xl font-medium leading-[1.15] tracking-tight text-foreground sm:text-4xl md:text-[44px]">
-            Built for the work behind every form
-          </h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Practical controls, clear updates, and reliable access, built into
-            every form your team shares.
-          </p>
-        </div>
-
-        <div className="mt-16 grid w-full grid-cols-1 border-y border-border/50 md:mt-24 md:grid-cols-3">
-          {details.map((item, index) => {
-            const isSecondRow = index >= 3;
-            const colIndex = index % 3;
-            return (
-              <div
-                key={item.title}
-                className={[
-                  "group relative flex flex-col justify-start border-border/50 py-10 md:py-12",
-                  index > 0 ? "border-t" : "",
-                  isSecondRow ? "md:border-t" : "md:border-t-0",
-                  colIndex === 0
-                    ? "md:border-l-0 md:pr-10 lg:pr-14"
-                    : colIndex === 1
-                      ? "md:border-l md:px-10 lg:px-14"
-                      : "md:border-l md:pl-10 lg:pl-14",
-                ].join(" ")}
-              >
-                <h3 className="text-base font-semibold tracking-tight text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 max-w-[34ch] text-dense leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-20 md:px-6 md:py-28">
+      <SectionHead
+        title="Built for the work behind every form"
+        sub="Practical controls, clear updates and reliable access, in every form your team shares."
+      />
+      <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+        {details.map((d) => (
+          <div key={d.title} className="flex items-start gap-3">
+            <IconDot icon={d.icon} tone="slate" />
+            <div className="flex flex-col gap-0.5">
+              <h3 className="text-sm font-medium">{d.title}</h3>
+              <p className="text-sm text-muted-foreground">{d.description}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

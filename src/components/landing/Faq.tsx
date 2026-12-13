@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { CaretDownBold } from "@/components/icons";
+import { SectionHead } from "./Section";
 
 interface FaqItem {
   question: string;
@@ -36,7 +38,7 @@ const faqs: FaqItem[] = [
       <>
         Transcendence Forms is a student project built at 1337, so do not rely
         on it for anything critical. See our{" "}
-        <Link href="/terms" className="text-link underline underline-offset-4 hover:text-foreground">
+        <Link href="/terms" className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">
           Terms of Service
         </Link>
         .
@@ -47,40 +49,26 @@ const faqs: FaqItem[] = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="w-full border-t border-border/50 py-32 md:py-40 lg:py-48">
-      <div className="mx-auto max-w-content px-4 md:px-6">
-        <div className="mx-auto max-w-3xl">
-          <div className="mx-auto flex flex-col items-center justify-center max-w-2xl text-center">
-            <h2 className="mt-3 text-3xl font-medium leading-[1.15] tracking-tight text-foreground sm:text-4xl md:text-[44px]">
-              Questions, answered.
-            </h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-              Everything you need to know before creating your first form.
-            </p>
-          </div>
-          <div className="mt-16 border-y border-border/50 md:mt-20">
-            {faqs.map((item) => (
-              <details key={item.question} className="group border-b border-border/50 last:border-b-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-8 py-6 text-left text-base font-medium text-foreground marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <span
-                    aria-hidden="true"
-                    className="flex size-6 shrink-0 items-center justify-center text-xl font-normal text-muted-foreground transition-transform duration-fast group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-open:grid-rows-[1fr]">
-                  <div className="overflow-hidden">
-                    <div className="max-w-2xl pb-6 pr-14 text-dense leading-relaxed text-muted-foreground">
-                      {item.answer}
-                    </div>
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
+    <section id="faq" className="mx-auto flex w-full max-w-5xl scroll-mt-16 flex-col gap-8 px-4 py-20 md:px-6 md:py-28">
+      <SectionHead
+        title="Questions, answered"
+        sub="Everything you need to know before creating your first form."
+      />
+      <div className="flex max-w-3xl flex-col gap-2">
+        {faqs.map((item) => (
+          <details
+            key={item.question}
+            className="group rounded-2xl bg-slate-50 dark:bg-white/[0.03]"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-2xl px-5 py-4 font-medium outline-none focus-visible:ring-3 focus-visible:ring-blue-500/20 [&::-webkit-details-marker]:hidden">
+              {item.question}
+              <CaretDownBold className="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="px-5 pb-4 text-sm text-muted-foreground">
+              {item.answer}
+            </div>
+          </details>
+        ))}
       </div>
     </section>
   );

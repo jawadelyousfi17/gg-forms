@@ -258,6 +258,10 @@ import {
   ArrowUUpLeft as PhArrowUUpLeft,
   ArrowUUpRight as PhArrowUUpRight,
   Bell as PhBell,
+  LockSimple as PhLockSimple,
+  ShieldCheck as PhShieldCheck,
+  DownloadSimple as PhDownloadSimple,
+  Pulse as PhPulse,
   CaretDown as PhCaretDown,
   FilePlus as PhFilePlus,
   FileArrowUp as PhFileArrowUp,
@@ -323,6 +327,11 @@ export const MenuBlankForm = solid(PhFilePlus);
 export const MenuImport = solid(PhFileArrowUp);
 export const CaretDownBold = phosphor(PhCaretDown, "bold");
 export const NavNotifications = solid(PhBell);
+export const LandLink = solid(PhLinkSimple);
+export const LandLock = solid(PhLockSimple);
+export const LandShield = solid(PhShieldCheck);
+export const LandExport = solid(PhDownloadSimple);
+export const LandPulse = solid(PhPulse);
 export const NavSaved = solid(PhCheckCircle);
 
 // Form card hover actions: Phosphor at regular weight, as in elite-1337.

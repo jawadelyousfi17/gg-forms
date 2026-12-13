@@ -1,79 +1,34 @@
 import Link from "next/link";
+import { Brand } from "@/components/layout/PageShell";
+
+const links = [
+  { href: "/#features", label: "Features" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/status", label: "Status" },
+];
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-border/40 bg-background pb-12 pt-16 md:pb-16 md:pt-24">
-      <div className="mx-auto max-w-content px-4 md:px-6">
-        <div className="grid grid-cols-1 gap-y-12 md:grid-cols-12 md:gap-x-8">
-          <div className="flex flex-col gap-5 md:col-span-5">
-            <Link
-              href="/"
-              className="text-sm font-semibold tracking-tight text-foreground"
-            >
-                Transcendence Forms
-            </Link>
-            <p className="max-w-xs text-xs text-muted-foreground/60">
-              Build forms, collect answers, understand them.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-8 md:col-span-5">
-            <div className="flex flex-col gap-5">
-              <h3 className="text-xs font-medium text-foreground">Product</h3>
-              <ul className="flex flex-col gap-3.5">
-                <li>
-                  <Link href="/#features" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                    Log in
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/register" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                    Sign up
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col gap-5">
-              <h3 className="text-xs font-medium text-foreground">Legal</h3>
-              <ul className="flex flex-col gap-3.5">
-                <li>
-                  <Link href="/privacy" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/status" className="text-xs text-muted-foreground transition-colors duration-fast ease-snap hover:text-foreground">
-                    Status
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
+    <footer className="w-full bg-slate-50 dark:bg-[#0c0c0e]">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 md:px-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <Brand href="/" />
+          <nav className="flex flex-wrap gap-1">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-slate-200/60 hover:text-foreground"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-
-        <div className="mt-24 grid grid-cols-1 gap-y-4 md:grid-cols-12 md:items-center md:gap-x-8">
-          
-          <div className="hidden md:block md:col-span-5" />
-          
-          <div className="flex flex-col gap-4 md:col-span-7 md:flex-row justify-between md:items-center md:gap-8">
-            <p className="shrink-0 text-xs text-muted-foreground/50">
-              &copy; 2026 transcendence forms
-            </p>
-            <p className="text-xs text-muted-foreground/50">
-              Built by team l4afla as part of the 42 curriculum at 1337.
-            </p>
-          </div>
-          
+        <div className="flex flex-col justify-between gap-1 text-xs text-muted-foreground sm:flex-row">
+          <span>&copy; 2026 Transcendence Forms</span>
+          <span>Built by team l4afla as part of the 42 curriculum at 1337.</span>
         </div>
       </div>
     </footer>
