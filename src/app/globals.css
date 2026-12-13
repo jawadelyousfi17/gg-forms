@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Compact mode (trial): every Tailwind size and gap (h-10, p-4, gap-6…)
+     is a multiple of --spacing, so a smaller value tightens buttons,
+     fields, bars and spacing everywhere while text sizes stay the same.
+     Tailwind's default is 0.25rem; delete this line to go back. */
+  --spacing: 0.215rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-link: var(--link);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-fg: var(--success-fg);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-fg: var(--warning-fg);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-fg: var(--danger-fg);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --text-dense: 0.8125rem;
+  --text-dense--line-height: 1.25rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --spacing-sidebar: 15rem;
+  --spacing-sidebar-collapsed: 3.5rem;
+  --spacing-header: 3rem;
+  --spacing-control: 2rem;
+  --spacing-control-sm: 1.75rem;
+  --container-content: 80rem;
+  --duration-fast: var(--dur-fast);
+  --ease-snap: var(--ease-snap);
+  --shadow-popover: var(--shadow-popover);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --foreground-secondary: #52525b;
+  --link: var(--primary);
+  --card: #fafafa;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+  --destructive: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --brand-subtle: color-mix(in srgb, var(--primary) 14%, transparent);
+  --success-subtle: color-mix(in srgb, var(--success) 12%, transparent);
+  --success-fg: color-mix(in srgb, var(--success) 78%, var(--foreground));
+  --warning-subtle: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-fg: color-mix(in srgb, var(--warning) 78%, var(--foreground));
+  --danger-subtle: color-mix(in srgb, var(--destructive) 12%, transparent);
+  --danger-fg: color-mix(in srgb, var(--destructive) 78%, var(--foreground));
+  --border: #e6e6e6;
+  --border-strong: color-mix(in srgb, var(--border) 70%, var(--foreground));
+  --input: #e4e4e7;
+  --ring: #6366f1;
+  --chart-1: #6366f1;
+  --chart-2: #22c55e;
+  --chart-3: #f59e0b;
+  --chart-4: #a1a1aa;
+  --chart-5: #52525b;
+  --radius: 0.5rem;
+  --dur-fast: 150ms;
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-popover: 0 12px 24px rgb(9 9 11 / 12%);
+  --sidebar: #f2f2f3;
+  --sidebar-foreground: #09090b;
+  --sidebar-primary: #6366f1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #09090b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #6366f1;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --foreground-secondary: #a1a1aa;
+  --link: var(--primary);
+  --card: #0f0f12;
+  --card-foreground: #fafafa;
+  --popover: #0f0f12;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --brand-subtle: color-mix(in srgb, var(--primary) 18%, transparent);
+  --success-subtle: color-mix(in srgb, var(--success) 16%, transparent);
+  --success-fg: color-mix(in srgb, var(--success) 82%, var(--foreground));
+  --warning-subtle: color-mix(in srgb, var(--warning) 16%, transparent);
+  --warning-fg: color-mix(in srgb, var(--warning) 82%, var(--foreground));
+  --danger-subtle: color-mix(in srgb, var(--destructive) 16%, transparent);
+  --danger-fg: color-mix(in srgb, var(--destructive) 82%, var(--foreground));
+  --border: #27272a;
+  --border-strong: color-mix(in srgb, var(--border) 60%, var(--foreground));
+  --input: #27272a;
+  --ring: #6366f1;
+  --chart-1: #6366f1;
+  --chart-2: #22c55e;
+  --chart-3: #f59e0b;
+  --chart-4: #a1a1aa;
+  --chart-5: #52525b;
+  --sidebar: #0f0f12;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #6366f1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #6366f1;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground text-sm font-normal;
+    /* Inter: open digits, single-storey a off, straight-sided l/I. */
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([data-disabled]),
+  [role="menuitemcheckbox"]:not([data-disabled]),
+  [role="menuitemradio"]:not([data-disabled]),
+  [role="option"]:not([data-disabled]),
+  [role="tab"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  a[href] {
+    cursor: pointer;
+  }
+
+  /* Bolder icons, like Tally (beats the strokeWidth={1.75} props) */
+  svg.lucide {
+    stroke-width: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrolls, but without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Skeleton shimmer: a soft light band sweeping left to right. */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.skeleton-shimmer {
+  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--background) 70%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
+
+/* macOS-style spinner (components/ui/mac-spinner.tsx) */
+.mac-spinner > span {
+  position: absolute;
+  left: 46%;
+  top: 0;
+  width: 8%;
+  height: 28%;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: 50% 178%;
+  opacity: 0.15;
+  animation: mac-spinner-fade 0.5s linear infinite;
+}
+@keyframes mac-spinner-fade {
+  from { opacity: 1; }
+  to { opacity: 0.15; }
+}
+
+/* Focus ring on every button except the top-bar tabs, shown on click too (unlayered so it wins
+   over `outline-none` utilities). Follows the button's rounded corners. */
+:where(button, [role="button"], [role="radio"], [role="switch"], [role="tab"]):focus:not(:disabled):not(nav *) {
+  outline: 3px solid rgb(59 130 246 / 0.2);
+  outline-offset: 0;
+}

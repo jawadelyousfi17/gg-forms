@@ -1,0 +1,23 @@
+{
+  "uid": "tr-overview",
+  "title": "Transcendence - Overview",
+  "tags": ["transcendence"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "time": {"from": "now-1h", "to": "now"},
+  "templating": {"list": []},
+  "annotations": {"list": []},
+  "links": [{"type": "dashboards", "title": "Transcendence dashboards", "tags": ["transcendence"], "asDropdown": true, "keepTime": true}],
+  "panels": [
+    {"id":8,"type":"row","title":"Traffic (nginx)","collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":0},"panels":[]},
+    {"id":9,"type":"timeseries","title":"Requests per second","datasource":{"type":"prometheus","uid":"prometheus"},"gridPos":{"h":8,"w":12,"x":0,"y":1},"targets":[{"refId":"A","expr":"rate(nginx_http_requests_total[$__rate_interval])","legendFormat":"requests/s"}],"fieldConfig":{"defaults":{"custom":{"fillOpacity":10,"showPoints":"never"},"unit":"reqps"},"overrides":[]},"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}},
+    {"id":10,"type":"timeseries","title":"Connections","datasource":{"type":"prometheus","uid":"prometheus"},"gridPos":{"h":8,"w":12,"x":12,"y":1},"targets":[{"refId":"A","expr":"nginx_connections_active","legendFormat":"active"},{"refId":"B","expr":"nginx_connections_reading","legendFormat":"reading"},{"refId":"C","expr":"nginx_connections_writing","legendFormat":"writing"},{"refId":"D","expr":"nginx_connections_waiting","legendFormat":"waiting (idle keep-alive)"}],"fieldConfig":{"defaults":{"custom":{"fillOpacity":10,"showPoints":"never"}},"overrides":[]},"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}},
+    {"id":14,"type":"row","title":"PostgreSQL (application database)","collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":9},"panels":[]},
+    {"id":15,"type":"timeseries","title":"Connections","datasource":{"type":"prometheus","uid":"prometheus"},"gridPos":{"h":8,"w":8,"x":0,"y":10},"targets":[{"refId":"A","expr":"pg_stat_database_numbackends{datname!~\"template.*|postgres\"}","legendFormat":"{{datname}}"}],"fieldConfig":{"defaults":{"custom":{"fillOpacity":10,"showPoints":"never"}},"overrides":[]},"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}},
+    {"id":16,"type":"timeseries","title":"Transactions per second","datasource":{"type":"prometheus","uid":"prometheus"},"gridPos":{"h":8,"w":8,"x":8,"y":10},"targets":[{"refId":"A","expr":"rate(pg_stat_database_xact_commit{datname!~\"template.*|postgres\"}[$__rate_interval])","legendFormat":"{{datname}} commits/s"},{"refId":"B","expr":"rate(pg_stat_database_xact_rollback{datname!~\"template.*|postgres\"}[$__rate_interval])","legendFormat":"{{datname}} rollbacks/s"}],"fieldConfig":{"defaults":{"custom":{"fillOpacity":10,"showPoints":"never"}},"overrides":[]},"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}},
+    {"id":17,"type":"timeseries","title":"Database size","datasource":{"type":"prometheus","uid":"prometheus"},"gridPos":{"h":8,"w":8,"x":16,"y":10},"targets":[{"refId":"A","expr":"pg_database_size_bytes{datname!~\"template.*|postgres\"}","legendFormat":"{{datname}}"}],"fieldConfig":{"defaults":{"custom":{"fillOpacity":10,"showPoints":"never"},"unit":"bytes"},"overrides":[]},"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}}
+  ]
+}

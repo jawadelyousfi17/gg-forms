@@ -1,0 +1,303 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum OrganizationRole {
+  ADMIN
+  EDITOR
+}
+
+enum FormStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum QuestionType {
+  TEXT
+  TEXTAREA
+  EMAIL
+  NUMBER
+  DATE
+  SELECT
+  RADIO
+  CHECKBOX
+  PHONE
+  URL
+  TIME
+  RATING
+  SCALE
+  YES_NO
+  // Layout blocks: shown to respondents, never answered.
+  HEADING
+  PARAGRAPH
+  IMAGE
+  PAGE_BREAK
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  REVOKED
+}
+
+enum NotificationType {
+  SUBMISSION_RECEIVED
+  SUBMISSION_DELETED
+  INVITATION_ACCEPTED
+  INVITATION_REJECTED
+  FORM_CREATED
+  FORM_UPDATED
+  FORM_DELETED
+  MEMBER_ROLE_CHANGED
+  MEMBER_REMOVED
+  ORGANIZATION_UPDATED
+}
+
+// ---------------------------------------------------------------------------
+// Authentication and users
+// ---------------------------------------------------------------------------
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  name                String
+  passwordHash        String?
+  emailVerifiedAt     DateTime?
+  verificationToken   String?   @unique
+  verificationExpires DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  accounts      Account[]
+  memberships   OrgMember[]
+  forms         Form[]
+  notifications Notification[]
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+// ---------------------------------------------------------------------------
+// Organizations
+// ---------------------------------------------------------------------------
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members       OrgMember[]
+  invitations   OrganizationInvitation[]
+  forms         Form[]
+  notifications Notification[]
+}
+
+model OrgMember {
+  id             String           @id @default(cuid())
+  userId         String
+  organizationId String
+  role           OrganizationRole @default(EDITOR)
+  createdAt      DateTime         @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(cuid())
+  organizationId String
+  email          String
+  tokenHash      String           @unique
+  role           OrganizationRole @default(EDITOR)
+  status         InvitationStatus @default(PENDING)
+  invitedById    String?
+  acceptedAt     DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Forms
+// ---------------------------------------------------------------------------
+
+model Form {
+  id             String     @id @default(nanoid(8))
+  organizationId String
+  createdById    String?
+  title          String
+  status         FormStatus @default(DRAFT)
+  publishedAt    DateTime?
+  /// "gradient:<key>" for a built-in cover, or an uploaded image URL.
+  cover          String?
+  /// An emoji, or an uploaded image URL.
+  icon           String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  questions    Question[]
+  submissions  Submission[]
+  visits       FormVisit[]
+  insights     Insights?
+  assets       FormAsset[]
+}
+
+/// Images uploaded for a form (cover, icon), served by /api/assets/[id].
+model FormAsset {
+  id        String   @id @default(cuid())
+  formId    String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  formId      String
+  type        QuestionType
+  label       String
+  placeholder String?
+  required    Boolean      @default(false)
+  /// Show/hide rule (see src/lib/logic.ts), or null.
+  logic       Json?
+  position    Int
+  deletedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  form    Form             @relation(fields: [formId], references: [id], onDelete: Cascade)
+  options QuestionOption[]
+  answers Answer[]
+}
+
+model QuestionOption {
+  id         String    @id @default(cuid())
+  questionId String
+  label      String
+  position   Int
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Submissions and answers
+// ---------------------------------------------------------------------------
+
+model Submission {
+  id          String   @id @default(cuid())
+  formId      String
+  submittedAt DateTime @default(now())
+  /// Where the respondent was, from request headers (see server/visitor.ts).
+  country     String?
+  device      String?
+  os          String?
+  browser     String?
+
+  form    Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  answers Answer[]
+}
+
+/// One opening of a published form, for the Stats tab.
+model FormVisit {
+  id        String   @id @default(cuid())
+  formId    String
+  createdAt DateTime @default(now())
+  country   String?
+  device    String?
+  os        String?
+  browser   String?
+  /// Site the visitor came from (hostname only), null when direct.
+  referrer  String?
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId, createdAt])
+}
+
+model Answer {
+  id           String   @id @default(cuid())
+  submissionId String
+  questionId   String
+  value        String?
+  valueNumber  Float?
+  valueJson    Json?
+  createdAt    DateTime @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  question   Question   @relation(fields: [questionId], references: [id], onDelete: NoAction)
+
+  @@unique([submissionId, questionId])
+}
+
+// ---------------------------------------------------------------------------
+// Insights
+// ---------------------------------------------------------------------------
+
+model Insights {
+  id        String   @id @default(cuid())
+  formId    String   @unique
+  visits    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id             String           @id @default(cuid())
+  userId         String
+  organizationId String
+  type           NotificationType
+  title          String
+  message        String
+  href           String?
+  isRead         Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}

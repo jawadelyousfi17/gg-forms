@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Transcendence Forms - Project overview</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  .muted { color: #6b6b6b; }
+  .eyebrow { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #6b6b6b; margin: 0 0 6pt; }
+  h1 { font-size: 30pt; line-height: 1.1; letter-spacing: -.02em; font-weight: 700; margin: 0 0 8pt; }
+  h2 { font-size: 14pt; font-weight: 650; letter-spacing: -.01em; margin: 20pt 0 8pt; padding-top: 10pt; border-top: 1px solid #111; }
+  h2 .n { color: #9a9a9a; font-weight: 500; margin-right: 8pt; }
+  h3 { font-size: 10.5pt; font-weight: 650; margin: 12pt 0 3pt; }
+  p { margin: 0 0 8pt; }
+  .lead { font-size: 13pt; line-height: 1.45; color: #333; max-width: 140mm; margin-bottom: 18pt; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid #d9d9d9; border-bottom: 1px solid #d9d9d9; margin: 0 0 6pt; }
+  .meta div { padding: 8pt 0; }
+  .meta b { display: block; font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: #6b6b6b; font-weight: 500; margin-bottom: 2pt; }
+  ul { margin: 0 0 8pt; padding-left: 14pt; }
+  li { margin: 0 0 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9.2pt; line-height: 1.4; }
+  th { text-align: left; font-weight: 500; font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; border-bottom: 1px solid #111; padding: 5pt 6pt 5pt 0; }
+  td { border-bottom: 1px solid #e4e4e4; padding: 4pt 8pt 4pt 0; vertical-align: top; }
+  td.num, th.num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  tr.total td { border-bottom: none; border-top: 1px solid #111; font-weight: 650; }
+  tr { break-inside: avoid; }
+  .tag { display: inline-block; font-size: 8pt; border: 1px solid #cfcfcf; border-radius: 3pt; padding: 0 4pt; color: #444; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 4pt 0 6pt; }
+  .flow div { border: 1px solid #d9d9d9; border-radius: 4pt; padding: 5pt 7pt; font-size: 9pt; line-height: 1.4; }
+  .flow b { display: inline; font-size: 8.5pt; color: #9a9a9a; font-weight: 500; margin-right: 4pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; }
+  .person { border-top: 1px solid #d9d9d9; padding: 9pt 0 4pt; break-inside: avoid; }
+  .person h3 { margin: 0 0 1pt; font-size: 11pt; }
+  .person .role { font-size: 9pt; color: #6b6b6b; margin-bottom: 5pt; }
+  .person ul { font-size: 9.5pt; }
+  .person .pts { float: right; font-size: 9pt; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+  .page-break { break-before: page; margin-top: 0; }
+  .note { font-size: 8.5pt; color: #6b6b6b; }
+  .arch { font-family: "SF Mono", Menlo, monospace; font-size: 8.6pt; line-height: 1.32; background: #f6f6f6; border-radius: 4pt; padding: 8pt 12pt; white-space: pre; margin: 4pt 0 10pt; }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">1337 · 42 Network · ft_transcendence</p>
+<h1>Transcendence Forms</h1>
+<p class="lead">A forms platform for teams. Organizations build forms together, share a public link, collect responses, and read the results in one shared workspace.</p>
+
+<div class="meta">
+  <div><b>Team</b>jel-yous · aouanni<br>aherrami · aidouahm</div>
+  <div><b>Type</b>Full-stack web application</div>
+  <div><b>Modules</b>14 modules · 19 points</div>
+</div>
+
+<h2><span class="n">01</span>The idea</h2>
+<p><b>Transcendence Forms</b> puts forms inside an <b>organization</b>. Members of the organization can see its forms and responses, and their role (Admin or Editor) decides what they can do. Anyone with a published form's link can answer it without an account.</p>
+
+<h3>Main features</h3>
+<ul>
+  <li><b>Form builder</b>: short text, long text, email, number, date, single choice, multiple choice and dropdown questions, with required fields and a preview link.</li>
+  <li><b>Form status</b>: a form is a draft, published or closed. A closed form stops accepting answers.</li>
+  <li><b>Organizations and roles</b>: create an organization, add members by the email of their account, and give each one the Admin or Editor role.</li>
+  <li><b>Notifications</b>: members are notified when forms are created, updated or deleted, and when submissions arrive or are deleted.</li>
+  <li><b>Analytics</b>: a dashboard with a responses chart, metric cards, top forms and the latest submissions, for the last 7, 30 or 90 days or a custom range. It refreshes live when a new response arrives.</li>
+  <li><b>Data export and import</b>: export all or selected responses as CSV or JSON, and export a form as JSON or import one.</li>
+  <li><b>Account</b>: sign in with email and password or with Google, change your name, and delete your account after confirming your email.</li>
+</ul>
+
+<h2 class="page-break"><span class="n">02</span>How it works</h2>
+<div class="flow">
+  <div><b>1</b>A user signs up with email and password, or with their Google account.</div>
+  <div><b>2</b>They create an organization and add members.</div>
+  <div><b>3</b>The team builds a form and publishes it.</div>
+  <div><b>4</b>Respondents open the public link and submit answers.</div>
+  <div><b>5</b>Spam protection checks every submission before it is saved.</div>
+  <div><b>6</b>Members get a notification, and the dashboard refreshes live.</div>
+  <div><b>7</b>The team reads responses and charts on the dashboard.</div>
+  <div><b>8</b>They export the data as CSV or JSON.</div>
+</div>
+
+<h3>Architecture</h3>
+<div class="arch">Browser ──HTTPS──▶ Nginx (reverse proxy, TLS 1.3)
+                        │
+                        ▼
+                Next.js app (pages rendered on the server,
+                server actions, API routes, live events)
+                        │  Prisma ORM
+                        ▼
+                PostgreSQL
+
+Prometheus ◀── exporters (node, cAdvisor, Postgres, Nginx, blackbox)
+     │
+     ▼
+Grafana (dashboards) · served at /status</div>
+<p>Everything runs in Docker containers started with one Docker Compose command. Next.js serves both the pages and the backend, so there is no separate API server. Pages are rendered on the server and read the database through Prisma.</p>
+
+<h2><span class="n">03</span>Our stack</h2>
+<table>
+  <tr><th style="width:17%">Layer</th><th style="width:43%">Technology</th><th>Purpose</th></tr>
+  <tr><td>Framework</td><td>Next.js 16 (App Router), React 19, TypeScript</td><td>Frontend and backend in one app</td></tr>
+  <tr><td>Interface</td><td>Tailwind CSS 4, shadcn/ui (Radix), Lucide</td><td>Accessible components, light and dark</td></tr>
+  <tr><td>Charts</td><td>Recharts</td><td>Analytics dashboard</td></tr>
+  <tr><td>Validation</td><td>Zod</td><td>Shared input schemas</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16, Prisma 7</td><td>Typed queries and migrations</td></tr>
+  <tr><td>Auth</td><td>JWT cookies, bcrypt, OAuth 2.0 (Google)</td><td>Sessions and hashed passwords</td></tr>
+  <tr><td>Realtime</td><td>Server-sent events</td><td>Live dashboard refresh</td></tr>
+  <tr><td>Infrastructure</td><td>Docker Compose, Nginx</td><td>One-command start, HTTPS</td></tr>
+  <tr><td>Monitoring</td><td>Prometheus, Grafana, exporters</td><td>Metrics, dashboards, alerts</td></tr>
+</table>
+
+<h2 class="page-break"><span class="n">04</span>Chosen modules</h2>
+<p class="muted">Major modules are worth 2 points and minor modules 1 point.</p>
+<table>
+  <tr><th style="width:33%">Module</th><th style="width:12%">Category</th><th style="width:9%">Type</th><th>What it covers in our project</th><th class="num">Pts</th></tr>
+  <tr><td>Next.js as full-stack framework</td><td>Web</td><td><span class="tag">Major</span></td><td>Frontend and backend in one Next.js app.</td><td class="num">2</td></tr>
+  <tr><td>Use an ORM (Prisma)</td><td>Web</td><td><span class="tag">Minor</span></td><td>Every database access goes through Prisma.</td><td class="num">1</td></tr>
+  <tr><td>Server-side rendering (SSR)</td><td>Web</td><td><span class="tag">Minor</span></td><td>Form lists, dashboards and submissions are rendered on the server.</td><td class="num">1</td></tr>
+  <tr><td>Notification system</td><td>Web</td><td><span class="tag">Minor</span></td><td>Form and submission activity, with an unread count.</td><td class="num">1</td></tr>
+  <tr><td>GDPR</td><td>Web</td><td><span class="tag">Minor</span></td><td>Privacy policy and terms pages, and account deletion with email confirmation.</td><td class="num">1</td></tr>
+  <tr><td>Spam protection</td><td>Web</td><td><span class="tag">Minor</span></td><td>Rate limiting, a honeypot field and a minimum fill time on public forms.</td><td class="num">1</td></tr>
+  <tr><td>Pagination</td><td>User Mgmt</td><td><span class="tag">Minor</span></td><td>Paginated forms list with search and status filters kept in the URL.</td><td class="num">1</td></tr>
+  <tr><td>Advanced roles</td><td>User Mgmt</td><td><span class="tag">Major</span></td><td>Admin and Editor roles. Admin-only actions are checked on the server.</td><td class="num">2</td></tr>
+  <tr><td>Organization system</td><td>User Mgmt</td><td><span class="tag">Major</span></td><td>Organizations, members, role changes and pending invitations.</td><td class="num">2</td></tr>
+  <tr><td>Remote auth with OAuth 2.0 (Sign in with Google)</td><td>User Mgmt</td><td><span class="tag">Minor</span></td><td>Sign in with a Google account.</td><td class="num">1</td></tr>
+  <tr><td>Advanced analytics dashboard with data visualization</td><td>Analytics</td><td><span class="tag">Major</span></td><td>Responses chart, metric cards and activity tables, with 7, 30, 90 day or custom ranges.</td><td class="num">2</td></tr>
+  <tr><td>Data export and import</td><td>Analytics</td><td><span class="tag">Minor</span></td><td>Export all or selected responses as CSV or JSON, and export or import forms as JSON.</td><td class="num">1</td></tr>
+  <tr><td>Monitoring with Prometheus and Grafana</td><td>DevOps</td><td><span class="tag">Major</span></td><td>Metrics from the host, containers, database and Nginx, with dashboards and alerts.</td><td class="num">2</td></tr>
+  <tr><td>Health check and status page</td><td>DevOps</td><td><span class="tag">Minor</span></td><td>Blackbox probes and alerts when the site, Nginx or Postgres is down, and Grafana at /status.</td><td class="num">1</td></tr>
+  <tr class="total"><td>Total</td><td colspan="3">5 major and 9 minor modules</td><td class="num">19</td></tr>
+</table>
+
+<h2 class="page-break"><span class="n">05</span>Team and work split</h2>
+<p class="muted">Each member owns a part of the project and the modules that belong to it. The Next.js and Prisma modules are shared, because everyone builds on them.</p>
+<div class="grid2">
+  <div class="person">
+    <span class="pts">4 pts</span>
+    <h3>jel-yous</h3>
+    <div class="role">Forms and responses</div>
+    <ul>
+      <li>Form builder and editor, publish and preview</li>
+      <li>Public forms and submissions</li>
+      <li>Form list with SSR and pagination, submissions page</li>
+      <li>Modules: SSR, pagination, spam protection, data export and import</li>
+    </ul>
+  </div>
+  <div class="person">
+    <span class="pts">6 pts</span>
+    <h3>aidouahm</h3>
+    <div class="role">Users, organizations and security</div>
+    <ul>
+      <li>Sign up, log in, sessions and route protection</li>
+      <li>Organizations, invitations and member management</li>
+      <li>Account settings and account deletion</li>
+      <li>Google sign-in</li>
+      <li>Modules: organization system, advanced roles, OAuth 2.0, GDPR</li>
+    </ul>
+  </div>
+  <div class="person">
+    <span class="pts">3 pts</span>
+    <h3>aherrami</h3>
+    <div class="role">Dashboard, notifications and interface</div>
+    <ul>
+      <li>Landing page, app layout and sidebar</li>
+      <li>Analytics dashboard with date ranges</li>
+      <li>Notifications page and unread badge</li>
+      <li>Modules: analytics dashboard, notification system</li>
+    </ul>
+  </div>
+  <div class="person">
+    <span class="pts">3 pts</span>
+    <h3>aouanni</h3>
+    <div class="role">DevOps and infrastructure</div>
+    <ul>
+      <li>Docker images and Docker Compose for every service</li>
+      <li>Nginx reverse proxy with HTTPS</li>
+      <li>Prometheus, exporters, Grafana dashboards and alerts</li>
+      <li>Modules: Prometheus and Grafana, health check and status page</li>
+    </ul>
+  </div>
+</div>
+<p class="note">Shared: Next.js as full-stack framework (2 pts) and Prisma ORM (1 pt). Total: 4 + 6 + 3 + 3 + 3 shared = 19 points.</p>
+
+<h3>How we work</h3>
+<ul>
+  <li>One Prisma schema and one design system (shadcn/ui) are shared by everyone.</li>
+  <li>Permission checks live in shared server helpers, so every feature follows the same rules.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+groups:
+  - name: availability
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }}"
+          description: "{{ $labels.instance }} (job {{ $labels.job }}) has been unreachable for more than 1 minute."
+
+      - alert: NginxDown
+        expr: nginx_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "nginx is down"
+          description: "The nginx exporter cannot read nginx's status page for more than 1 minute."
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "postgres-exporter cannot connect to the database for more than 1 minute."
+
+  - name: capacity
+    rules:
+      - alert: HostHighMemory
+        expr: 100 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory above 90%"
+          description: "{{ $value | humanize }}% of the host memory is in use."
+
+      - alert: HostDiskAlmostFull
+        expr: 100 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host disk above 85%"
+          description: "{{ $value | humanize }}% of the disk mounted on / is used."
+
+      - alert: ContainerHighMemory
+        expr: container_memory_working_set_bytes{name!=""} > 1073741824
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.name }} uses more than 1 GiB"
+          description: "{{ $labels.name }} uses {{ $value | humanize1024 }}B of memory."

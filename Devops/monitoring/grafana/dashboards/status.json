@@ -1,0 +1,117 @@
+{
+  "uid": "tr-status",
+  "title": "Transcendence - Status",
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Website",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"nextjs\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "nginx",
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "nginx_up" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Database",
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "pg_up" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Backup",
+      "gridPos": { "x": 0, "y": 5, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "((time() - max(container_last_seen{name=\"transcendence-backup\"})) < bool 60) or on() vector(0)" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Prometheus",
+      "gridPos": { "x": 8, "y": 5, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"prometheus\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "cAdvisor",
+      "gridPos": { "x": 16, "y": 5, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"cadvisor\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Node exporter",
+      "gridPos": { "x": 0, "y": 10, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"node\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Postgres exporter",
+      "gridPos": { "x": 8, "y": 10, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"postgres\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "nginx exporter",
+      "gridPos": { "x": 16, "y": 10, "w": 8, "h": 5 },
+      "datasource": { "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up{job=\"nginx\"}" } ],
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": {
+        "0": { "text": "DOWN", "color": "red" },
+        "1": { "text": "UP", "color": "green" } } } ] } },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    }
+  ]
+}
