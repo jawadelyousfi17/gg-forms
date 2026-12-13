@@ -279,11 +279,6 @@ export default function page() {
                     <td className="py-3 pr-4 align-top">Protects the Google sign-in flow against forgery</td>
                     <td className="py-3 align-top">A few minutes</td>
                   </tr>
-                  <tr>
-                    <td className="py-3 pr-4 align-top font-medium text-foreground">Theme preference (local storage)</td>
-                    <td className="py-3 pr-4 align-top">Remembers light or dark mode</td>
-                    <td className="py-3 align-top">Until you clear your browser data</td>
-                  </tr>
                 </tbody>
               </table>
             </div>

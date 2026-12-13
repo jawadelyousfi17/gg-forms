@@ -3,7 +3,7 @@ import {
   LandLock,
   LandPulse,
   LandShield,
-  NavMoon,
+  NavInsights,
   NavNotifications,
 } from "@/components/icons";
 import type { Icon } from "@/components/icons";
@@ -14,7 +14,7 @@ const details: { icon: Icon; title: string; description: string }[] = [
   { icon: LandShield, title: "Sign in securely", description: "Email and password or Google. Passwords are hashed and connections use HTTPS." },
   { icon: LandExport, title: "Stay in control", description: "Export your data and manage your account from one place." },
   { icon: NavNotifications, title: "Keep your team informed", description: "Updates for invitations, form activity and new submissions." },
-  { icon: NavMoon, title: "Work your way", description: "Pick the light or dark theme that suits you." },
+  { icon: NavInsights, title: "See the trends", description: "Charts for every question and a stats page for each form." },
   { icon: LandPulse, title: "Know what’s running", description: "Check the public status page whenever you need it." },
 ];
 

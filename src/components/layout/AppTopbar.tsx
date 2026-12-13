@@ -14,8 +14,6 @@ import {
   NavUser,
   NavWorkspaces,
   NavSettings,
-  NavMoon,
-  NavSun,
   NavLogOut,
   NavNew,
   NavSidebar,
@@ -28,7 +26,6 @@ import {
   NavSubmissions,
 } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useTheme } from "next-themes";
 import { handleLogout } from "@/server/actions/auth.actions";
 import { FormStatusBadge } from "./FormStatusBadge";
 import type { AppShellProps } from "./types";
@@ -118,8 +115,6 @@ export function WorkspaceDrawer({
   active: AppShellProps["activeOrganization"];
   recentForms?: AppShellProps["recentForms"];
 }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
   const pathname = usePathname();
 
   // Close on navigation and on Escape.
@@ -248,14 +243,6 @@ export function WorkspaceDrawer({
           <NavSettings />
           Settings
         </Link>
-        <button
-          type="button"
-          onClick={() => setTheme(dark ? "light" : "dark")}
-          className={drawerRow}
-        >
-          {dark ? <NavSun /> : <NavMoon />}
-          {dark ? "Light mode" : "Dark mode"}
-        </button>
         <button
           type="button"
           onClick={() => handleLogout()}

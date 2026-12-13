@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight } from "@/components/icons";
@@ -6,6 +5,7 @@ import { btn } from "@/components/layout/PageShell";
 import Details from "@/components/landing/Details";
 import Faq from "@/components/landing/Faq";
 import Features from "@/components/landing/Features";
+import HeroPreview from "@/components/landing/HeroPreview";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function Home() {
@@ -35,15 +35,8 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        <div className="rounded-2xl bg-slate-50 p-2 dark:bg-white/[0.03]">
-          <Image
-            width={1200}
-            height={700}
-            src="/landing/hero.png"
-            alt="The form list in Transcendence Forms"
-            className="h-auto w-full rounded-xl object-cover object-top shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-            priority
-          />
+        <div className="rounded-2xl bg-slate-100/70 p-2 sm:p-3">
+          <HeroPreview />
         </div>
       </section>
       <Features />
