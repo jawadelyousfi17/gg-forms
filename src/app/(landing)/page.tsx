@@ -1,12 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight } from "@/components/icons";
 import { btn } from "@/components/layout/PageShell";
 import Details from "@/components/landing/Details";
 import Faq from "@/components/landing/Faq";
 import Features from "@/components/landing/Features";
+import { getCurrentUser } from "@/lib/auth";
 
-export default function Home() {
+export default async function Home() {
+  // Signed-in people go straight to their workspaces.
+  if (await getCurrentUser()) redirect("/organizations");
+
   return (
     <div className="flex flex-col">
       <section className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 pt-20 md:px-6 md:pt-28">
