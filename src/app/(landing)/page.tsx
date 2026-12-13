@@ -5,7 +5,6 @@ import { btn } from "@/components/layout/PageShell";
 import Details from "@/components/landing/Details";
 import Faq from "@/components/landing/Faq";
 import Features from "@/components/landing/Features";
-import HeroPreview from "@/components/landing/HeroPreview";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function Home() {
@@ -34,9 +33,6 @@ export default async function Home() {
               See features
             </Link>
           </div>
-        </div>
-        <div className="rounded-2xl bg-slate-100/70 p-2 sm:p-3">
-          <HeroPreview />
         </div>
       </section>
       <Features />
