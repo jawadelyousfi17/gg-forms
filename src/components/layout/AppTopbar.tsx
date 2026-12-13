@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
@@ -279,6 +279,63 @@ export const NAV_SIDEBAR = false;
 const TAB_ICONS = true;
 const labelClass = (mobile: boolean) =>
   mobile ? "leading-none" : TAB_ICONS && !NAV_SIDEBAR ? "hidden sm:inline" : undefined;
+
+/**
+ * The tab bar at the bottom of the screen on phones. It scrolls sideways
+ * when the tabs don't fit; a soft shadow on either edge shows there is
+ * more to scroll to, and the scrollbar is hidden.
+ */
+const BottomBar = ({ label, children }: { label: string; children: ReactNode }) => {
+  const ref = useRef<HTMLElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    const update = () =>
+      setEdges({
+        left: nav.scrollLeft > 2,
+        right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2,
+      });
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    return () => {
+      nav.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+  const shade =
+    "pointer-events-none absolute inset-y-0 z-10 w-8 transition-opacity duration-200";
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 bg-slate-100 shadow-[0_-1px_0_rgba(15,23,42,0.06)] md:hidden">
+      <nav
+        ref={ref}
+        aria-label={label}
+        style={{ scrollbarWidth: "none" }}
+        className="no-scrollbar flex gap-1 overflow-x-auto px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </nav>
+      <span
+        aria-hidden
+        className={cn(
+          shade,
+          "left-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.14),transparent)]",
+          edges.left ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          shade,
+          "right-0 bg-[linear-gradient(to_left,rgba(15,23,42,0.14),transparent)]",
+          edges.right ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </div>
+  );
+};
 
 /** A tab's solid icon in a round chip; the chip fills with the accent when active. */
 const TabIconChip = ({
@@ -600,12 +657,7 @@ formId ? (
         </nav>
       </div>
       {/* Phones: the tabs move to a bar at the bottom of the screen. */}
-      <nav
-        aria-label={formId ? "Form" : "Workspace"}
-        className="no-scrollbar fixed inset-x-0 bottom-0 z-40 flex gap-1 overflow-x-auto bg-slate-100 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_rgba(15,23,42,0.06)] md:hidden"
-      >
-        {items(true)}
-      </nav>
+      <BottomBar label={formId ? "Form" : "Workspace"}>{items(true)}</BottomBar>
       {overlays}
       <div className="flex shrink-0 items-stretch">
         <TopBarFormActions />
