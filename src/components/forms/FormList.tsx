@@ -2,7 +2,12 @@
 
 import type { FormItem } from "@/types/forms.types";
 
-import { createNewForm } from "@/server/actions/form.actions";
+import {
+  createNewForm,
+  deleteForm,
+  saveForm,
+} from "@/server/actions/form.actions";
+import { QuestionsArraySchema } from "@/schemas/form.schema";
 import { Button } from "../ui/button";
 import {
   ArrowUpDown,
@@ -10,10 +15,17 @@ import {
   FilePlus,
   Funnel,
   Plus,
+  RowImport,
   Search,
   X,
 } from "@/components/icons";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  type ChangeEvent,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   Popover,
   PopoverContent,
@@ -37,10 +49,12 @@ const STATUSES = [
 const FormsList = ({
   forms,
   orgId,
+  orgName,
   isAdmin,
 }: {
   forms: FormItem[];
   orgId: string;
+  orgName: string;
   isAdmin: boolean;
 }) => {
   const router = useRouter();
@@ -103,6 +117,59 @@ const FormsList = ({
 
   // Search as you type (short pause), Enter searches right away.
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Import: a JSON file exported from this app becomes a new form.
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+
+  const importFile = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      toast.error("Only .json files are allowed");
+      return;
+    }
+    try {
+      const data = JSON.parse(await file.text());
+      const result = QuestionsArraySchema.safeParse(data);
+      if (!result.success) {
+        toast.error("Invalid file: " + result.error.issues[0].message);
+        return;
+      }
+      const created = await createNewForm({ orgId });
+      if (!created.form) {
+        toast.error("Can not create the form");
+        return;
+      }
+      const saved = await saveForm({
+        formId: created.form.id,
+        data: {
+          title: result.data.title,
+          questions: result.data.questions.map((q, i) => ({
+            ...q,
+            id: `quest-${Date.now()}-${i}`,
+            logic: null,
+          })),
+        },
+      });
+      if (!saved.ok) {
+        await deleteForm(created.form.id);
+        toast.error(saved.error ?? "Can not import the form");
+        return;
+      }
+      toast.success("Form imported");
+      router.push(`${pathname}/${created.form.id}/edit`);
+    } catch {
+      toast.error("Can not read this file");
+    }
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setImporting(true);
+    await importFile(file);
+    setImporting(false);
+  };
   const search = (value: string, now = false) => {
     setVal(value);
     if (debounce.current) clearTimeout(debounce.current);
@@ -122,13 +189,61 @@ const FormsList = ({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      {/* Header: title and count, then search and filter as icons */}
+      {/* Header: workspace name, form count and a plus; search and filter on the right */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-2xl font-semibold tracking-tight">Forms</h1>
-          {!filtering && (hasFilters || total > 0) && (
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">
+              {orgName}
+              {/s$/i.test(orgName) ? "’" : "’s"} forms
+            </h1>
+            <span
+              aria-label={`${total} ${total === 1 ? "form" : "forms"}`}
+              className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 px-2 text-sm font-medium text-muted-foreground tabular-nums"
+            >
+              {total}
+            </span>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={handleNewForm}
+                disabled={loading}
+                aria-label="New form"
+                title="New form"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:opacity-60"
+              >
+                {loading ? <Spinner className="size-4" /> : <Plus className="size-4" />}
+              </button>
+            )}
+            {isAdmin && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importing}
+                  aria-label="Import form from JSON"
+                  title="Import from JSON"
+                  className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:opacity-60"
+                >
+                  {importing ? (
+                    <Spinner className="size-4" />
+                  ) : (
+                    <RowImport className="size-[17px]" />
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+          {!filtering && hasFilters && (
             <span className="truncate text-sm text-muted-foreground">
-              {total} {total === 1 ? "form" : "forms"}
+              {total} {total === 1 ? "result" : "results"}
               {searchQuery && (
                 <>
                   {" "}matching{" "}
@@ -157,9 +272,9 @@ const FormsList = ({
           {/* Search: an icon that grows into a field when focused */}
           <label
             className={cn(
-              "group/search relative flex h-9 cursor-text items-center overflow-hidden rounded-lg border bg-background transition-[width,border-color,box-shadow] duration-200 ease-out",
-              "w-9 focus-within:w-56 focus-within:border-blue-300 focus-within:ring-3 focus-within:ring-blue-500/15 sm:focus-within:w-64",
-              val && "w-56 sm:w-64",
+              "group/search relative flex h-9 cursor-text items-center overflow-hidden rounded-lg transition-[width,background-color,box-shadow] duration-200 ease-out hover:bg-slate-100",
+              "w-9 focus-within:w-56 focus-within:bg-slate-100 focus-within:ring-3 focus-within:ring-blue-500/15 sm:focus-within:w-64",
+              val && "w-56 bg-slate-100 sm:w-64",
             )}
           >
             <Search className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground group-focus-within/search:text-blue-500" />
@@ -199,11 +314,11 @@ const FormsList = ({
               <button
                 type="button"
                 aria-label="Filter forms"
-                className="relative flex size-9 items-center justify-center rounded-lg border bg-background text-muted-foreground transition-colors hover:text-foreground data-[state=open]:border-blue-300 data-[state=open]:text-blue-600"
+                className="relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground data-[state=open]:bg-blue-50 data-[state=open]:text-blue-600"
               >
                 <Funnel className="size-4" />
                 {(activeFilter !== "ALL" || dateFilter === "asc") && (
-                  <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-blue-500" />
+                  <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-blue-500" />
                 )}
               </button>
             </PopoverTrigger>

@@ -7,7 +7,13 @@ import type {
 
 import { saveSubmission, updateFormInsight } from "@/server/actions/form.actions";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "cn";
 import { ArrowLeft, ArrowRight, CircleAlert } from "@/components/icons";
@@ -32,6 +38,29 @@ const toPages = (questions: QuestionWithOptions[]): Page[] => {
   }
   // A break at the very end (or two in a row) should not leave a blank page.
   return pages.filter((p, i) => i === 0 || p.blocks.length > 0);
+};
+
+/**
+ * One question per page. Headings, text and images stay with the question
+ * that follows them (or the last question, at the end); page breaks are
+ * not needed here.
+ */
+const toFocusPages = (questions: QuestionWithOptions[]): Page[] => {
+  const pages: Page[] = [];
+  let lead: QuestionWithOptions[] = [];
+  for (const q of questions) {
+    if (q.type === "PAGE_BREAK") continue;
+    if (isLayout(q.type)) lead.push(q);
+    else {
+      pages.push({ title: "", blocks: [...lead, q] });
+      lead = [];
+    }
+  }
+  if (lead.length > 0) {
+    if (pages.length > 0) pages[pages.length - 1].blocks.push(...lead);
+    else pages.push({ title: "", blocks: lead });
+  }
+  return pages.length > 0 ? pages : [{ title: "", blocks: [] }];
 };
 
 /** Headings, text and images, as respondents see them. */
@@ -65,13 +94,29 @@ const LayoutBlock = ({ block }: { block: QuestionWithOptions }) => {
   return null;
 };
 
-const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
+const SubmitForm = ({
+  form,
+  previewOnly = false,
+  oneAtATime = false,
+  center = false,
+  submitText = "",
+}: {
+  form: FormWithQuestions;
+  /** Shown inside the app (e.g. the Style tab): no visit is counted. */
+  previewOnly?: boolean;
+  /** Show one question per screen, with progress and Enter to continue. */
+  oneAtATime?: boolean;
+  /** Center the title, questions and buttons (Style → Alignment). */
+  center?: boolean;
+  /** Text on the last button; empty means "Submit". */
+  submitText?: string;
+}) => {
   const countRef = useRef<boolean>(false);
   const timeRef = useRef(0);
   const topRef = useRef<HTMLDivElement>(null);
   const qRef = useRef<Record<string, HTMLDivElement | null>>({});
   const searchParams = useSearchParams();
-  const preview = searchParams.get("preview");
+  const preview = previewOnly ? "1" : searchParams.get("preview");
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -94,7 +139,10 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
     () => form.questions.filter((q) => shown.has(q.id)),
     [form.questions, shown],
   );
-  const pages = useMemo(() => toPages(visible), [visible]);
+  const pages = useMemo(
+    () => (oneAtATime ? toFocusPages(visible) : toPages(visible)),
+    [visible, oneAtATime],
+  );
   // An answer can hide later pages; never point past the last one.
   const currentPage = Math.min(pageIndex, pages.length - 1);
   const page = pages[currentPage];
@@ -199,15 +247,34 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
 
   const hasRequired = form.questions.some((q) => q.required);
 
+  // One at a time: focus the question's field on each new screen, and let
+  // Enter move on (Shift+Enter still makes a new line in long answers).
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!oneAtATime || previewOnly) return;
+    pageRef.current
+      ?.querySelector<HTMLElement>(
+        "input:not([type=hidden]):not([name=website]), textarea, [role=radio], [role=checkbox], button[role=combobox]",
+      )
+      ?.focus({ preventScroll: true });
+  }, [currentPage, oneAtATime, previewOnly]);
+
+  const onPageKeyDown = (e: ReactKeyboardEvent) => {
+    if (!oneAtATime || e.key !== "Enter" || e.shiftKey) return;
+    if ((e.target as HTMLElement).tagName === "TEXTAREA") return;
+    if ((e.target as HTMLElement).tagName === "BUTTON") return;
+    e.preventDefault();
+    if (isLastPage) handleSubmit();
+    else handleNext();
+  };
+
   return (
     <div
       ref={topRef}
-      className={cn(
-        "flex scroll-mt-6 flex-col gap-4",
-        isSubmitting ? "opacity-20" : "opacity-100",
-      )}
+      className={cn("flex scroll-mt-6 flex-col gap-4", center && "text-center")}
+      aria-busy={isSubmitting}
     >
-      <div className="mb-6 flex flex-col gap-2 bg-background">
+      <div className={cn("mb-6 flex flex-col gap-2 bg-background", center && "items-center")}>
         <span className="text-3xl font-semibold tracking-tight">
           {form.title || "Untitled"}
         </span>
@@ -222,7 +289,15 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">{page.title}</h2>
       )}
 
-      <div key={currentPage} className="flex flex-col gap-8 animate-in fade-in-0 duration-300">
+      <div
+        key={currentPage}
+        ref={pageRef}
+        onKeyDown={onPageKeyDown}
+        className={cn(
+          "flex flex-col gap-8 animate-in fade-in-0 duration-300",
+          oneAtATime && "slide-in-from-bottom-2 pt-2",
+        )}
+      >
         <div aria-hidden="true" className="hidden">
           <input
             name="website"
@@ -241,9 +316,9 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
               ref={(el) => {
                 qRef.current[question.id] = el;
               }}
-              className="flex flex-col gap-3 rounded"
+              className={cn("flex flex-col gap-3 rounded", center && "items-center")}
             >
-              <span className="flex items-center gap-1">
+              <span className={cn("flex items-center gap-1", center && "justify-center")}>
                 <span className="text-[17px] font-medium tracking-tight">
                   {question.label}
                 </span>
@@ -265,7 +340,7 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
                   {errors[question.id]}
                 </p>
               )}
-              <div className="flex flex-col gap-1.5">
+              <div className={cn("flex w-full flex-col gap-1.5", center && "items-center text-left")}>
                 <FieldElement
                   question={question}
                   value={answers[question.id]}
@@ -277,11 +352,17 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
         )}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div
+        className={cn("flex items-center gap-2", oneAtATime ? "mt-1" : "mt-4", center && "justify-center")}
+      >
         {currentPage > 0 && (
           <Button
             variant="ghost"
-            className="h-10"
+            className={cn(
+              "h-10",
+              oneAtATime &&
+                "rounded-lg bg-slate-100 px-4 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15",
+            )}
             disabled={isSubmitting}
             onClick={() => goTo(currentPage - 1)}
           >
@@ -294,7 +375,8 @@ const SubmitForm = ({ form }: { form: FormWithQuestions }) => {
             disabled={isSubmitting}
             onClick={handleSubmit}
           >
-            Submit {isSubmitting ? <Spinner /> : <ArrowRight />}
+            {submitText.trim() || "Submit"}{" "}
+            {isSubmitting ? <Spinner /> : <ArrowRight />}
           </Button>
         ) : (
           <Button

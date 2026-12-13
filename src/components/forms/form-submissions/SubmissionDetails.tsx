@@ -117,7 +117,7 @@ export const SubmissionDetails = ({
           </dl>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-slate-50/60 px-6 py-3 dark:bg-white/[0.02]">
+        <div className="flex items-center justify-between gap-2 dark bg-black px-6 py-3 text-foreground">
           {canDelete ? (
             <Button
               onClick={handleDelete}

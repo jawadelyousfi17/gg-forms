@@ -163,6 +163,8 @@ model Form {
   cover          String?
   /// An emoji, or an uploaded image URL.
   icon           String?
+  /// Look of the public form: font, accent, background, corners, buttons.
+  style          Json?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

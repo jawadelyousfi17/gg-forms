@@ -6,19 +6,13 @@ import {
 } from "@/server/actions/form.actions";
 import { cn, downloadFile, timeAgo } from "@/lib/utils";
 import {
-  BarChart3,
   ChevronRight,
-  ExternalLink,
-  Eye,
-  Inbox,
-  Link as LinkIcon,
-  Pen,
-  Share,
-  Trash,
   RowEdit,
   RowInsights,
   RowLink,
   RowMore,
+  RowExport,
+  RowTrash,
   RowOpen,
   RowPreview,
   RowSubmissions,
@@ -30,7 +24,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ui-custom/ConfirmationModal";
@@ -135,15 +128,15 @@ const FormCard = ({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Link
             href={`${base}/submissions`}
-            className="flex min-w-0 items-center gap-1.5 font-semibold text-foreground outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+            className="flex min-w-0 items-center gap-1.5 font-medium text-slate-900 outline-none dark:text-foreground after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
           >
             <span className="truncate text-[15px]">
               {form.title || "Untitled"}
             </span>
             <ChevronRight className="size-4 shrink-0 -translate-x-1 text-blue-500 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100" />
           </Link>
-          <span className="truncate text-sm text-muted-foreground">
-            <span className={cn("font-medium", tone.text_class)}>
+          <span className="truncate text-sm text-slate-500">
+            <span className={tone.text_class}>
               {tone.label}
             </span>
             {" · "}
@@ -206,26 +199,29 @@ const FormCard = ({
                 <RowMore />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="shadow-none [&_[role=menuitem]]:font-normal [&_svg:not([class*='size-'])]:size-[18px]"
+            >
               {isAdmin && (
                 <DropdownMenuItem onClick={() => router.push(`${base}/edit`)}>
-                  <Pen /> Edit
+                  <RowEdit /> Edit
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
                 onClick={() => router.push(`${base}/submissions`)}
               >
-                <Inbox /> Submissions
+                <RowSubmissions /> Submissions
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push(`${base}/insights`)}
               >
-                <BarChart3 /> Insights
+                <RowInsights /> Insights
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={openPublic}
               >
-                {status === "PUBLISHED" ? <ExternalLink /> : <Eye />}
+                {status === "PUBLISHED" ? <RowOpen /> : <RowPreview />}
                 {status === "PUBLISHED" ? "Open live form" : "Preview"}
               </DropdownMenuItem>
               {status === "PUBLISHED" && (
@@ -235,23 +231,19 @@ const FormCard = ({
                     toast.success("Link copied");
                   }}
                 >
-                  <LinkIcon /> Copy link
+                  <RowLink /> Copy link
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleExport}>
-                <Share /> Export JSON
+                <RowExport /> Export JSON
               </DropdownMenuItem>
               {isAdmin && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => handleDelete(form.id)}
-                  >
-                    <Trash /> Delete
-                  </DropdownMenuItem>
-                </>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => handleDelete(form.id)}
+                >
+                  <RowTrash /> Delete
+                </DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -294,15 +286,15 @@ const STATUS_TONE: Record<
 > = {
   PUBLISHED: {
     label: "Live",
-    text_class: "text-foreground",
+    text_class: "text-slate-700 dark:text-slate-300",
   },
   DRAFT: {
     label: "Draft",
-    text_class: "text-foreground",
+    text_class: "text-slate-600 dark:text-slate-400",
   },
   CLOSED: {
     label: "Closed",
-    text_class: "text-muted-foreground",
+    text_class: "text-slate-400 dark:text-slate-500",
   },
 };
 

@@ -245,9 +245,14 @@ export const useFormActions = ({
     return () => setActions(null);
   }, [setActions]);
 
-  const handleSelect = (type: QuestionType) => {
+  /** Add a block of `type` at the end, or right after `afterId`. */
+  const handleSelect = (type: QuestionType, afterId?: string | null) => {
     const question = createQuestion(type);
-    setQuestions((prev) => [...prev, question]);
+    setQuestions((prev) => {
+      const at = afterId ? prev.findIndex((q) => q.id === afterId) : -1;
+      if (at < 0) return [...prev, question];
+      return [...prev.slice(0, at + 1), question, ...prev.slice(at + 1)];
+    });
     setQuestionId(question.id);
   };
 

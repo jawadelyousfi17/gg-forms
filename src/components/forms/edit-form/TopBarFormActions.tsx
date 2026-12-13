@@ -1,160 +1,35 @@
 import { Spinner } from "@/components/ui/spinner";
 import { useForm } from "@/contexts/FormActionsContext";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Check,
   Copy,
   Plus,
   Send,
   RedoIcon,
   UndoIcon,
-  CaretDownBold,
-  MenuBlankForm,
-  MenuImport,
 } from "@/components/icons";
 import { cn } from "cn";
-import { ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { QuestionsArraySchema } from "@/schemas/form.schema";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import {
-  createNewForm,
-  deleteForm,
-  saveForm,
-} from "@/server/actions/form.actions";
-import { useRouter } from "next/navigation";
 
-/**
- * "New form" split button: the main part creates a blank form, the arrow
- * opens the other ways to start (import from a JSON export).
- */
+/** "New form": one sharp button that creates a blank form. */
 const NewFormButton = ({
-  orgId,
   creating,
   onCreate,
 }: {
-  orgId: string;
   creating: boolean;
   onCreate: () => void;
-}) => {
-  const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [importing, setImporting] = useState(false);
-
-  const importFile = async (file: File) => {
-    if (!file.name.toLowerCase().endsWith(".json")) {
-      toast.error("Only .json files are allowed");
-      return;
-    }
-    try {
-      const data = JSON.parse(await file.text());
-      const result = QuestionsArraySchema.safeParse(data);
-      if (!result.success) {
-        toast.error("Invalid file: " + result.error.issues[0].message);
-        return;
-      }
-
-      const newForm = await createNewForm({ orgId });
-      if (!newForm.form) {
-        toast.error("Can not create the form");
-        return;
-      }
-
-      const saved = await saveForm({
-        formId: newForm.form.id,
-        data: {
-          title: result.data.title,
-          questions: result.data.questions.map((q, i) => ({
-            ...q,
-            id: `quest-${Date.now()}-${i}`,
-            logic: null,
-          })),
-        },
-      });
-      if (!saved.ok) {
-        await deleteForm(newForm.form.id);
-        toast.error(saved.error ?? "Can not import the form");
-        return;
-      }
-
-      toast.success("Form imported");
-      router.push(`/organizations/${orgId}/forms/${newForm.form.id}/edit`);
-    } catch {
-      toast.error("Can not read this file");
-    }
-  };
-
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setImporting(true);
-    await importFile(file);
-    setImporting(false);
-  };
-
-  const busy = creating || importing;
-  const option =
-    "h-9 gap-2.5 rounded-lg px-2.5 text-sm font-medium text-foreground/85 focus:bg-slate-100 focus:text-foreground dark:focus:bg-white/[0.06] [&_svg]:size-[18px] [&_svg]:text-slate-400";
-
-  return (
-    <>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json,application/json"
-        onChange={handleFileChange}
-        className="hidden"
-      />
-      <div className="flex h-9 items-stretch rounded-lg bg-blue-600 text-white shadow-[0_1px_2px_rgba(37,99,235,0.35),inset_0_1px_0_rgba(255,255,255,0.14)]">
-        <button
-          type="button"
-          onClick={onCreate}
-          disabled={busy}
-          className="flex items-center gap-1.5 rounded-l-lg pr-3 pl-3 text-sm font-medium outline-none transition-[background-color,box-shadow] hover:bg-blue-700 focus:ring-3 focus:ring-inset focus:ring-white/40 disabled:opacity-70"
-        >
-          {busy ? <Spinner className="size-4" /> : <Plus className="size-4" />}
-          {importing ? "Importing..." : "New form"}
-        </button>
-        <span aria-hidden className="w-px self-center h-4 bg-white/30" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              disabled={busy}
-              aria-label="More ways to create a form"
-              className="group flex w-8 items-center justify-center rounded-r-lg outline-none transition-[background-color,box-shadow] hover:bg-blue-700 focus:ring-3 focus:ring-inset focus:ring-white/40 data-[state=open]:bg-blue-700 disabled:opacity-70"
-            >
-              <CaretDownBold className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            sideOffset={6}
-            className="w-52 rounded-xl border-border/70 p-1 shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
-          >
-            <DropdownMenuItem onClick={onCreate} className={option}>
-              <MenuBlankForm />
-              Blank form
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => fileInputRef.current?.click()}
-              className={option}
-            >
-              <MenuImport />
-              Import JSON
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </>
-  );
-};
+}) => (
+  <button
+    type="button"
+    onClick={onCreate}
+    disabled={creating}
+    className="flex h-full items-center gap-1.5 bg-blue-600 px-5 text-sm font-medium text-white outline-none transition-[background-color,box-shadow] hover:bg-blue-700 focus:ring-3 focus:ring-inset focus:ring-white/40 disabled:opacity-70"
+  >
+    {creating ? <Spinner className="size-4" /> : <Plus className="size-4" />}
+    New form
+  </button>
+);
 
 const timeSince = (at: number, now: number) => {
   const s = Math.max(0, Math.round((now - at) / 1000));
@@ -185,7 +60,7 @@ const HistoryButton = ({
     title={label}
     disabled={disabled}
     onClick={onClick}
-    className="flex size-9 items-center justify-center rounded-lg text-foreground/75 transition-colors hover:bg-slate-200/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/[0.04]"
+    className="flex size-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-slate-200/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/[0.04]"
   >
     {children}
   </button>
@@ -336,7 +211,6 @@ export const TopBarFormActions = () => {
     if (!actions.canCreate) return null;
     return (
       <NewFormButton
-        orgId={actions.orgId}
         creating={actions.creating}
         onCreate={() => actions.onCreate()}
       />
@@ -347,7 +221,7 @@ export const TopBarFormActions = () => {
   const shared = actions.status === "PUBLISHED" || actions.status === "CLOSED";
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 pr-3 md:pr-4">
       <div className="flex items-center">
         <HistoryButton
           label="Undo (⌘Z)"
@@ -386,7 +260,7 @@ export const TopBarFormActions = () => {
           type="button"
           onClick={() => actions.onPublish()}
           disabled={busy}
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white outline-none focus:ring-3 focus:ring-blue-500/20 shadow-[0_1px_2px_rgba(37,99,235,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors hover:bg-blue-700 disabled:opacity-70"
+          className="flex h-9 items-center gap-1.5 rounded-[3px] bg-blue-600 px-3.5 text-sm font-medium text-white outline-none focus:ring-3 focus:ring-blue-500/30 transition-colors hover:bg-blue-700 disabled:opacity-70"
         >
           {actions.publishing ? (
             <Spinner className="size-4" />

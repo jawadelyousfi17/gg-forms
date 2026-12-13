@@ -15,7 +15,7 @@ import {
   SiZapier,
 } from "react-icons/si";
 import { PiMicrosoftTeamsLogo, PiWebhooksLogo } from "react-icons/pi";
-import { Mail, PlugIcon, Search, X } from "@/components/icons";
+import { Mail, PopularIcon, Search, X } from "@/components/icons";
 import {
   Dialog,
   DialogContent,
@@ -184,7 +184,7 @@ const Logo = ({ item, size = "md" }: { item: Integration; size?: "md" | "lg" }) 
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background",
+        "flex shrink-0 items-center justify-center rounded-xl bg-background shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
         size === "lg" ? "size-12" : "size-10",
       )}
       style={{ color: item.color }}
@@ -271,60 +271,58 @@ const SetupDialog = ({
   </Dialog>
 );
 
+const CATEGORIES: ("All" | Category)[] = [
+  "All",
+  "Notifications",
+  "Data",
+  "Automation",
+];
+
 /**
- * Integrations list. Without `formTitle` it is the workspace page (all
- * forms); with it, the same list scoped to one form.
+ * Integrations: a header like the forms list, category chips, then a grid
+ * of soft cards. Without `formTitle` it is the workspace page (all forms);
+ * with it, the same list scoped to one form.
  */
 export const IntegrationsView = ({ formTitle }: { formTitle?: string } = {}) => {
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"All" | Category>("All");
   const [open, setOpen] = useState<Integration | null>(null);
 
   const q = query.trim().toLowerCase();
   const shown = INTEGRATIONS.filter(
     (i) =>
-      !q ||
-      i.name.toLowerCase().includes(q) ||
-      i.category.toLowerCase().includes(q),
+      (category === "All" || i.category === category) &&
+      (!q ||
+        i.name.toLowerCase().includes(q) ||
+        i.description.toLowerCase().includes(q) ||
+        i.category.toLowerCase().includes(q)),
   );
-  const popular = INTEGRATIONS.filter((i) => i.popular);
 
   return (
-    <div data-full-width className="mx-auto flex max-w-3xl flex-col gap-6 pb-12">
-      <div className="flex items-center gap-4">
-        <span className="flex size-10 shrink-0 items-center justify-center text-blue-600 dark:text-blue-300">
-          <PlugIcon className="size-8" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
-          <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            {/* A small stack of the brands on offer */}
-            <span className="flex items-center" aria-hidden>
-              {popular.map((item, n) => {
-                const Icon = item.icon;
-                return (
-                  <span
-                    key={item.id}
-                    className="-ml-1.5 flex size-6 items-center justify-center rounded-full border-2 border-background bg-slate-100 first:ml-0 dark:bg-white/[0.08]"
-                    style={{ color: item.color, zIndex: 10 - n }}
-                  >
-                    <Icon className="size-3" />
-                  </span>
-                );
-              })}
+    <div data-full-width className="mx-auto flex max-w-4xl flex-col gap-5 pb-12">
+      {/* Header: title, count, then search on the right (as on Forms) */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Integrations
+            </h1>
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-100 px-2 text-sm font-medium text-muted-foreground tabular-nums">
+              {INTEGRATIONS.length}
             </span>
-            <span className="truncate">
-              {INTEGRATIONS.length} apps
-              {formTitle === undefined && " · all forms"}
-            </span>
+          </div>
+          <span className="truncate text-sm text-muted-foreground">
+            {formTitle === undefined
+              ? "Send responses from every form in this workspace to your apps."
+              : `Send responses from ${formTitle || "this form"} to your apps.`}
           </span>
         </div>
 
-        {/* Search: an icon that grows into a field when focused (as on Forms) */}
         <label
           className={cn(
-            "group/search relative flex h-9 shrink-0 cursor-text items-center overflow-hidden rounded-lg border bg-background transition-[width,border-color,box-shadow] duration-200 ease-out",
-            "w-9 focus-within:w-56 focus-within:border-blue-300 focus-within:ring-3 focus-within:ring-blue-500/15 sm:focus-within:w-64",
-            query && "w-56 sm:w-64",
+            "group/search relative flex h-9 shrink-0 cursor-text items-center overflow-hidden rounded-lg transition-[width,background-color,box-shadow] duration-200 ease-out hover:bg-slate-100",
+            "w-9 focus-within:w-56 focus-within:bg-slate-100 focus-within:ring-3 focus-within:ring-blue-500/15 sm:focus-within:w-64",
+            query && "w-56 bg-slate-100 sm:w-64",
           )}
         >
           <Search className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground group-focus-within/search:text-blue-500" />
@@ -354,34 +352,78 @@ export const IntegrationsView = ({ formTitle }: { formTitle?: string } = {}) => 
         </label>
       </div>
 
+      {/* Category chips */}
+      <div role="radiogroup" aria-label="Category" className="flex flex-wrap gap-1.5">
+        {CATEGORIES.map((c) => {
+          const active = category === c;
+          const count =
+            c === "All"
+              ? INTEGRATIONS.length
+              : INTEGRATIONS.filter((i) => i.category === c).length;
+          return (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setCategory(c)}
+              className={cn(
+                "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors",
+                active
+                  ? "bg-blue-600 text-white"
+                  : "bg-slate-100 text-foreground/80 hover:bg-slate-200/70 hover:text-foreground",
+              )}
+            >
+              {c}
+              <span
+                className={cn(
+                  "text-xs tabular-nums",
+                  active ? "text-blue-100" : "text-muted-foreground",
+                )}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {shown.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted-foreground">
           No integrations match &ldquo;{query}&rdquo;.
         </p>
       ) : (
-        <ul className="-mx-3 flex flex-col gap-0.5">
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((item) => (
-            <li
-              key={item.id}
-              className="group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]"
-            >
-              <Logo item={item} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-center gap-2 text-[15px] font-semibold">
-                  {item.name}
-                  {item.popular && (
-                    <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-                      Popular
-                    </span>
-                  )}
-                </span>
-              </div>
+            <li key={item.id}>
               <button
                 type="button"
                 onClick={() => setOpen(item)}
-                className="h-8 shrink-0 rounded-lg border border-border/70 bg-background px-3 text-sm font-medium transition-colors hover:border-blue-300 hover:text-blue-700"
+                className="group flex h-full w-full flex-col gap-3 rounded-2xl bg-slate-50 p-4 text-left transition-colors hover:bg-slate-100/80 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
               >
-                Connect
+                <div className="flex items-start justify-between gap-2">
+                  <Logo item={item} />
+                  {item.popular && (
+                    <PopularIcon
+                      aria-label="Popular"
+                      className="size-[18px] text-orange-500"
+                    />
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col gap-1">
+                  <span className="font-medium text-slate-900 dark:text-foreground">
+                    {item.name}
+                  </span>
+                  <span className="text-sm text-slate-500">
+                    {item.description}
+                  </span>
+                </div>
+                <span className="flex items-center justify-between text-sm">
+                  <span className="text-xs text-muted-foreground">
+                    {item.category}
+                  </span>
+                  <span className="font-medium text-blue-600">Connect</span>
+                </span>
               </button>
             </li>
           ))}

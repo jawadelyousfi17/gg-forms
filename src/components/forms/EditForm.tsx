@@ -14,6 +14,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { isDarkBackground, parseStyle, styleVars } from "@/lib/formStyle";
+import { fontClass } from "@/lib/formFonts";
+import {
+  STYLE_EVENT,
+  type StyleEventDetail,
+} from "@/components/forms/style/StylePanel";
 import {
   DndContext,
   KeyboardSensor,
@@ -55,6 +61,8 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
   const [title, setTitle] = useState(form.title);
   /** Question whose type is being changed; null when adding a question. */
   const [typeTarget, setTypeTarget] = useState<string | null>(null);
+  // Block the next picked type is inserted after (the "+" beside a block).
+  const [insertAfter, setInsertAfter] = useState<string | null>(null);
 
   const questionActions = useQuestions(
     form.questions.map((q) => ({
@@ -109,6 +117,29 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
   );
 
   const history = useEditHistory({ title, questions, setTitle, setQuestions });
+
+  // The form's style (font, accent, corners, background), shown on the
+  // editor too. The Style panel sends changes before they are saved.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [liveStyle, setLiveStyle] = useState(() => parseStyle(form.style));
+  useEffect(() => {
+    const onStyle = (e: Event) => {
+      const { formId, style } = (e as CustomEvent<StyleEventDetail>).detail;
+      if (formId === form.id) setLiveStyle(style);
+    };
+    window.addEventListener(STYLE_EVENT, onStyle);
+    return () => window.removeEventListener(STYLE_EVENT, onStyle);
+  }, [form.id]);
+  const { backgroundColor, ...editorStyle } = styleVars(liveStyle);
+  // The background fills the whole scrolling page, not just this column.
+  useEffect(() => {
+    const main = rootRef.current?.closest("main");
+    if (!main) return;
+    main.style.backgroundColor = String(backgroundColor ?? "");
+    return () => {
+      main.style.backgroundColor = "";
+    };
+  }, [backgroundColor]);
   const { undo, redo } = history;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -147,8 +178,9 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
   }, [markSaved]);
 
   const openPicker = useCallback(
-    (target: string | null) => {
+    (target: string | null, after: string | null = null) => {
       setTypeTarget(target);
+      setInsertAfter(after);
       // Let a closing dropdown menu release focus before the dialog opens.
       setTimeout(() => setOpenQuestionSelector(true), 0);
     },
@@ -163,8 +195,9 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
           `[data-question-id="${typeTarget}"] input`,
         )
         ?.focus();
-    } else handleSelect(type);
+    } else handleSelect(type, insertAfter);
     setTypeTarget(null);
+    setInsertAfter(null);
   };
 
   // "/" anywhere outside a text field opens the field picker.
@@ -226,10 +259,15 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         "space-y-5 w-full mt-10 mb-20 transition-opacity",
         publishing && "pointer-events-none opacity-60",
+        fontClass(liveStyle.font),
+        // Dark background: the app's dark theme, so text turns light.
+        isDarkBackground(liveStyle.background) && "dark text-foreground",
       )}
+      style={editorStyle}
       aria-busy={saving || publishing}
     >
       <QuestionTypeSelector
@@ -296,6 +334,7 @@ const EditForm = ({ form }: { form: FormWithQuestions }) => {
                 error={errors[q.id]}
                 editors={collab.peers.filter((p) => p.focus === q.id)}
                 onChangeType={() => openPicker(q.id)}
+                onInsertBelow={() => openPicker(null, q.id)}
                 formId={form.id}
                 pageNumber={pageOf[index]}
                 earlier={questions

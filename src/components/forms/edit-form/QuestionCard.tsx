@@ -5,6 +5,8 @@ import {
   CircleAlert,
   Trash,
   Branch,
+  Plus,
+  Asterisk,
 } from "@/components/icons";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -32,6 +34,7 @@ export const QuestionCard = ({
   removeError,
   editors,
   onChangeType,
+  onInsertBelow,
   formId,
   pageNumber,
   earlier,
@@ -45,6 +48,8 @@ export const QuestionCard = ({
   /** Collaborators currently editing this question. */
   editors: Peer[];
   onChangeType: () => void;
+  /** Open the field picker to add a block right below this one. */
+  onInsertBelow: () => void;
   formId: string;
   /** Page this block is on (page breaks start page N). */
   pageNumber: number;
@@ -113,6 +118,15 @@ export const QuestionCard = ({
             onClick={() => actions.deleteQuestion(question.id)}
           >
             <Trash className="text-muted-foreground/70" />
+          </Button>
+          <Button
+            className="px-1 hidden md:flex opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            variant="ghost"
+            aria-label="Add a block below"
+            title="Add a block below"
+            onClick={onInsertBelow}
+          >
+            <Plus className="size-4 text-muted-foreground/70" />
           </Button>
           <QuestionPreferences
             open={menuOpen}
@@ -183,14 +197,42 @@ export const QuestionCard = ({
             onSlash={onChangeType}
             className={cn(error ? "placeholder:text-red-300" : "")}
           />
-          {question.required && (
+          {/* Required: a "*" at rest; on hover (or focus) a pill that
+              switches it on and off in one click. */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={question.required}
+            aria-label="Required"
+            title={question.required ? "Make optional" : "Make required"}
+            onClick={() =>
+              actions.setQuestionRequired(question.id, !question.required)
+            }
+            className="group/req -ml-1 flex shrink-0 items-center outline-none"
+          >
             <span
-              title="Required"
-              className="-ml-1 shrink-0 translate-y-[3px] text-lg leading-none font-semibold text-blue-600"
+              className={cn(
+                "translate-y-[3px] text-lg leading-none font-semibold text-blue-600 group-hover:hidden group-focus-visible/req:hidden",
+                !question.required && "hidden",
+              )}
             >
               *
             </span>
-          )}
+            <span
+              className={cn(
+                "ml-1.5 hidden h-6 items-center gap-0.5 rounded-full px-2 text-xs font-medium transition-colors group-hover:flex group-focus-visible/req:flex group-focus-visible/req:ring-3 group-focus-visible/req:ring-blue-500/20",
+                question.required
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "bg-slate-100 text-muted-foreground hover:bg-slate-200/80 hover:text-foreground",
+              )}
+            >
+              {question.required && (
+                // An icon, not "*": the glyph sits high in most fonts.
+                <Asterisk aria-hidden className="size-3 shrink-0" />
+              )}
+              <span className="leading-none">Required</span>
+            </span>
+          </button>
         </div>
         )}
       </div>

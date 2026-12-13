@@ -258,6 +258,14 @@ import {
   ArrowUUpLeft as PhArrowUUpLeft,
   ArrowUUpRight as PhArrowUUpRight,
   Bell as PhBell,
+  PaintBrushBroad as PhPaintBrushBroad,
+  Export as PhExport,
+  Trash as PhTrash,
+  Fire as PhFire,
+  ChartPie as PhChartPie,
+  Lightning as PhLightning,
+  MonitorPlay as PhMonitorPlay,
+  ArrowLeft as PhArrowLeft,
   LockSimple as PhLockSimple,
   ShieldCheck as PhShieldCheck,
   DownloadSimple as PhDownloadSimple,
@@ -265,7 +273,7 @@ import {
   CaretDown as PhCaretDown,
   FilePlus as PhFilePlus,
   FileArrowUp as PhFileArrowUp,
-  Buildings as PhBuildings,
+  Folder as PhFolder,
   GearSix as PhGearSix,
   Moon as PhMoon,
   PlusCircle as PhPlusCircle,
@@ -280,7 +288,6 @@ import {
   FileText as PhFileText,
   LinkSimple as PhLinkSimple,
   PencilSimple as PhPencilSimple,
-  PlugsConnected as PhPlugsConnected,
   Tray as PhTray,
   User as PhUser,
   Users as PhUsers,
@@ -307,16 +314,31 @@ function phosphor(
 }
 const solid = (Base: ComponentType<PhIconProps>) => phosphor(Base, "fill");
 
+// Navigation tabs: the same icons, solid.
+const tabIcon = (Base: ComponentType<PhIconProps>) => phosphor(Base, "fill");
+export const TabForms = tabIcon(PhFileText);
+export const TabBack = phosphor(PhArrowLeft, "bold");
+export const TabBuilder = tabIcon(PhPencilSimple);
+export const TabSubmissions = tabIcon(PhTray);
+export const TabInsights = tabIcon(PhChartPie);
+export const TabStats = tabIcon(PhChartLineUp);
+export const TabIntegrations = tabIcon(PhLightning);
+export const TabStyle = tabIcon(PhPaintBrushBroad);
+export const TabPreview = tabIcon(PhMonitorPlay);
+export const TabMembers = tabIcon(PhUsers);
+export const TabNotifications = tabIcon(PhBell);
+
+export const PopularIcon = solid(PhFire);
 export const NavForms = solid(PhFileText);
 export const NavBuilder = solid(PhPencilSimple);
 export const NavSubmissions = solid(PhTray);
 export const NavInsights = solid(PhChartBar);
 export const NavStats = solid(PhChartLineUp);
-export const NavIntegrations = solid(PhPlugsConnected);
-export const NavPreview = solid(PhEye);
+export const NavIntegrations = solid(PhLightning);
+export const NavPreview = solid(PhMonitorPlay);
 export const NavMembers = solid(PhUsers);
 export const NavUser = solid(PhUser);
-export const NavWorkspaces = solid(PhBuildings);
+export const NavWorkspaces = solid(PhFolder);
 export const NavSettings = solid(PhGearSix);
 export const NavMoon = solid(PhMoon);
 export const NavSun = solid(PhSun);
@@ -344,3 +366,6 @@ export const RowPreview = phosphor(PhEye, "regular");
 export const RowOpen = phosphor(PhArrowSquareOut, "regular");
 export const RowLink = phosphor(PhLinkSimple, "regular");
 export const RowMore = phosphor(PhDotsThree, "bold");
+export const RowExport = phosphor(PhExport, "regular");
+export const RowImport = phosphor(PhFileArrowUp, "regular");
+export const RowTrash = phosphor(PhTrash, "regular");

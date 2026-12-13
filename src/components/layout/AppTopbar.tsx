@@ -5,25 +5,28 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { FormPreviewDialog } from "@/components/forms/FormPreviewDialog";
+import { StylePanel } from "@/components/forms/style/StylePanel";
 import { cn } from "cn";
 import {
-  ChevronLeft,
+  TabBack,
+  Plus,
   type Icon,
-  NavBuilder,
-  NavForms,
+  TabBuilder,
+  TabForms,
   NavUser,
   NavWorkspaces,
   NavSettings,
   NavLogOut,
   NavNew,
   NavSidebar,
-  NavInsights,
-  NavIntegrations,
-  NavMembers,
-  NavNotifications,
-  NavPreview,
-  NavStats,
-  NavSubmissions,
+  TabInsights,
+  TabIntegrations,
+  TabStyle,
+  TabMembers,
+  TabNotifications,
+  TabPreview,
+  TabStats,
+  TabSubmissions,
 } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { handleLogout } from "@/server/actions/auth.actions";
@@ -172,9 +175,18 @@ export function WorkspaceDrawer({
       </div>
 
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pt-3">
-        <span className="px-2.5 pb-1.5 text-xs text-muted-foreground">
-          Workspaces
-        </span>
+        <div className="flex items-center justify-between pr-1 pb-1 pl-2.5">
+          <span className="text-xs text-muted-foreground">Workspaces</span>
+          <Link
+            href="/organizations/new"
+            onClick={onClose}
+            aria-label="New workspace"
+            title="New workspace"
+            className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-slate-200/60 hover:text-foreground"
+          >
+            <Plus className="size-3.5" />
+          </Link>
+        </div>
         {sorted.map((org) => {
           const current = org.id === active.id;
           return (
@@ -257,15 +269,69 @@ export function WorkspaceDrawer({
 }
 
 /** Top-level tab: icon + label, blue when active. */
-const tabClass = (active: boolean) =>
-  cn(
-    "relative flex h-full shrink-0 items-center gap-2 px-3.5 text-sm font-medium transition-colors outline-none md:px-4",
-    active
-      ? "text-blue-600 dark:text-blue-400"
-      : "text-foreground/75 hover:text-foreground",
-  );
+/**
+ * Trying the navigation as a left sidebar instead of a top bar: set to
+ * false to go back to the top bar.
+ */
+export const NAV_SIDEBAR = false;
 
-const FORM_TABS = ["edit", "submissions", "insights", "stats", "integrations"];
+/** Tab icons; false gives text-only tabs. */
+const TAB_ICONS = true;
+const labelClass = (mobile: boolean) =>
+  mobile ? "leading-none" : TAB_ICONS && !NAV_SIDEBAR ? "hidden sm:inline" : undefined;
+
+/** A tab's solid icon in a round chip; the chip fills with the accent when active. */
+const TabIconChip = ({
+  icon: Icon,
+  active,
+  mobile = false,
+}: {
+  icon: Icon;
+  active: boolean;
+  mobile?: boolean;
+}) => (
+  <span
+    className={cn(
+      "flex shrink-0 items-center justify-center rounded-full transition-colors",
+      mobile ? "size-9" : "size-7",
+      active
+        ? "bg-blue-600 text-white"
+        : "bg-slate-300/80 text-slate-700 group-hover/tab:bg-slate-300 group-hover/tab:text-slate-900",
+    )}
+  >
+    <Icon className={mobile ? "size-[19px]" : "size-[15px]"} />
+  </span>
+);
+
+const tabClass = (active: boolean, mobile = false) =>
+  mobile
+    ? cn(
+        // Bottom bar on phones: icon above label, big touch target.
+        "group/tab flex min-w-[4.5rem] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-colors outline-none",
+        active ? "bg-white text-blue-600 shadow-[0_1px_2px_rgba(15,23,42,0.06)]" : "text-foreground/80",
+      )
+    : NAV_SIDEBAR
+    ? cn(
+        "group/tab flex h-10 w-full shrink-0 items-center gap-2.5 rounded-lg px-1.5 text-sm font-medium transition-colors outline-none",
+        active
+          ? "bg-white text-blue-600 shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+          : "text-foreground/80 hover:bg-slate-200/60 hover:text-foreground",
+      )
+    : cn(
+        // The active tab sits on a white card in the grey bar.
+        "group/tab relative flex h-9 shrink-0 items-center gap-2 self-center rounded-lg px-2.5 text-sm font-medium transition-colors outline-none",
+        active
+          ? "bg-white text-blue-600 shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+          : "text-foreground hover:bg-slate-200/60",
+      );
+
+const FORM_TABS = [
+  "edit",
+  "submissions",
+  "insights",
+  "stats",
+  "integrations",
+];
 
 /**
  * Once the open form tab has loaded and the browser is idle, fetch the
@@ -322,7 +388,9 @@ const Tab = ({
   active,
   external,
   count,
+  mobile = false,
 }: {
+  mobile?: boolean;
   href: string;
   icon: Icon;
   label: string;
@@ -334,17 +402,12 @@ const Tab = ({
     href={href}
     aria-current={active ? "page" : undefined}
     target={external ? "_blank" : undefined}
-    className={tabClass(active)}
+    className={cn(tabClass(active, mobile), mobile && count && "relative")}
   >
-    <Icon
-      className={cn(
-        "size-[18px]",
-        active ? "text-blue-500" : "text-muted-foreground",
-      )}
-    />
-    <span className="hidden sm:inline">{label}</span>
+    {TAB_ICONS && <TabIconChip icon={Icon} active={active} mobile={mobile} />}
+    <span className={labelClass(mobile)}>{label}</span>
     {count ? (
-      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-500 px-1.5 text-[11px] font-medium text-white tabular-nums">
+      <span className={cn(mobile ? "absolute top-1 right-[calc(50%-1.4rem)]" : "ml-auto", "flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-500 px-1.5 text-[11px] font-medium text-white tabular-nums")}>
         {count > 9 ? "9+" : count}
       </span>
     ) : null}
@@ -367,37 +430,13 @@ export function AppTopbar({
   const formId = formMatch?.[1];
   const formTab = formMatch?.[2];
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
   usePrefetchFormTabs(base, formId, formTab);
 
-  return (
-    <header className="flex h-13 shrink-0 items-stretch justify-between gap-2 bg-slate-50 pr-3 md:pr-4 dark:bg-[#0c0c0e]">
-      <div className="flex min-w-0 flex-1 items-stretch">
-        <div className="flex items-center gap-1 px-2 md:px-3">
-          {formId ? (
-            <Link
-              href={`${base}/forms`}
-              className="flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-[background-color,box-shadow] outline-none focus:ring-3 focus:ring-blue-500/20 hover:bg-slate-200/60 hover:text-foreground dark:hover:bg-white/[0.04]"
-            >
-              <ChevronLeft className="size-4" />
-              <span className="hidden sm:inline">Forms</span>
-            </Link>
-          ) : (
-            <WorkspaceButton
-              active={activeOrganization}
-              user={user}
-              open={drawerOpen}
-              onToggle={onToggleDrawer}
-            />
-          )}
-        </div>
-
-        <nav
-          aria-label={formId ? "Form" : "Workspace"}
-          className="no-scrollbar flex min-w-0 items-stretch overflow-x-auto"
-        >
-          {formId ? (
+  const items = (mobile = false) =>
+formId ? (
             <>
-              {activeForm && (
+              {activeForm && !mobile && (
                 <span className="hidden max-w-56 min-w-0 items-center gap-2 pr-3 text-sm font-semibold lg:flex">
                   <span className="truncate">
                     {activeForm.title || "Untitled"}
@@ -406,87 +445,169 @@ export function AppTopbar({
                 </span>
               )}
               <Tab
+                mobile={mobile}
                 href={`${base}/forms/${formId}/edit`}
-                icon={NavBuilder}
+                icon={TabBuilder}
                 label="Builder"
                 active={formMatch?.[2] === "edit"}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/forms/${formId}/submissions`}
-                icon={NavSubmissions}
+                icon={TabSubmissions}
                 label="Submissions"
                 active={formMatch?.[2] === "submissions"}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/forms/${formId}/insights`}
-                icon={NavInsights}
+                icon={TabInsights}
                 label="Insights"
                 active={formMatch?.[2] === "insights"}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/forms/${formId}/stats`}
-                icon={NavStats}
+                icon={TabStats}
                 label="Stats"
                 active={formMatch?.[2] === "stats"}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/forms/${formId}/integrations`}
-                icon={NavIntegrations}
+                icon={TabIntegrations}
                 label="Integrations"
                 active={formMatch?.[2] === "integrations"}
               />
               <button
                 type="button"
-                onClick={() => setPreviewOpen(true)}
-                className={tabClass(previewOpen)}
+                onClick={() => setStyleOpen((v) => !v)}
+                aria-expanded={styleOpen}
+                className={tabClass(styleOpen, mobile)}
               >
-                <NavPreview
-                  className={cn(
-                    "size-[18px]",
-                    previewOpen ? "text-blue-500" : "text-muted-foreground",
-                  )}
-                />
-                <span className="hidden sm:inline">Preview</span>
+                {TAB_ICONS && (
+                  <TabIconChip icon={TabStyle} active={styleOpen} mobile={mobile} />
+                )}
+                <span className={labelClass(mobile)}>Style</span>
               </button>
-              <FormPreviewDialog
-                formId={formId}
-                title={activeForm?.title}
-                open={previewOpen}
-                onOpenChange={setPreviewOpen}
-              />
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(true)}
+                className={tabClass(previewOpen, mobile)}
+              >
+                {TAB_ICONS && (
+                  <TabIconChip icon={TabPreview} active={previewOpen} mobile={mobile} />
+                )}
+                <span className={labelClass(mobile)}>Preview</span>
+              </button>
             </>
           ) : (
             <>
               <Tab
+                mobile={mobile}
                 href={`${base}/forms`}
-                icon={NavForms}
+                icon={TabForms}
                 label="Forms"
                 active={pathname.startsWith(`${base}/forms`)}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/members`}
-                icon={NavMembers}
+                icon={TabMembers}
                 label="Members"
                 active={pathname.startsWith(`${base}/members`)}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/integrations`}
-                icon={NavIntegrations}
+                icon={TabIntegrations}
                 label="Integrations"
                 active={pathname.startsWith(`${base}/integrations`)}
               />
               <Tab
+                mobile={mobile}
                 href={`${base}/notifications`}
-                icon={NavNotifications}
+                icon={TabNotifications}
                 label="Notifications"
                 active={pathname.startsWith(`${base}/notifications`)}
                 count={unreadNotificationsCount}
               />
             </>
-          )}
+          );
+
+  // Opened from the Style and Preview tabs; rendered once, outside the tabs.
+  const overlays = formId ? (
+    <>
+      <StylePanel
+        formId={formId}
+        open={styleOpen}
+        onClose={() => setStyleOpen(false)}
+      />
+      <FormPreviewDialog
+        formId={formId}
+        title={activeForm?.title}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
+    </>
+  ) : null;
+
+  const start = formId ? (
+    <Link
+      href={`${base}/forms`}
+      className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-[background-color,box-shadow] outline-none focus:ring-3 focus:ring-blue-500/20 hover:bg-slate-200/60 hover:text-foreground dark:hover:bg-white/[0.04]"
+    >
+      <TabBack className="size-[18px]" />
+      <span className={NAV_SIDEBAR ? undefined : "hidden sm:inline"}>Forms</span>
+    </Link>
+  ) : (
+    <WorkspaceButton
+      active={activeOrganization}
+      user={user}
+      open={drawerOpen}
+      onToggle={onToggleDrawer}
+    />
+  );
+
+  if (NAV_SIDEBAR)
+    return (
+      <aside className="flex h-full w-[15rem] shrink-0 flex-col gap-1 overflow-y-auto bg-slate-100 p-2.5 text-foreground">
+        <div className="mb-2 flex items-center">{start}</div>
+        <nav
+          aria-label={formId ? "Form" : "Workspace"}
+          className="flex flex-col gap-0.5 [&>span]:mb-2 [&>span]:flex [&>span]:max-w-none [&>span]:px-2.5"
+        >
+          {items()}
+        </nav>
+        {overlays}
+        {/* Form actions (undo, save state, publish) or New form. */}
+        <div className="mt-auto flex flex-col pt-3 [&>button]:h-10 [&>button]:justify-center [&>button]:rounded-lg [&>div]:flex-wrap [&>div]:gap-y-2 [&>div]:p-0">
+          <TopBarFormActions />
+        </div>
+      </aside>
+    );
+
+  return (
+    <header className="flex h-13 shrink-0 items-stretch justify-between gap-2 bg-slate-100 text-foreground">
+      <div className="flex min-w-0 flex-1 items-stretch">
+        <div className="flex items-center gap-1 px-2 md:px-3">{start}</div>
+
+        <nav
+          aria-label={formId ? "Form" : "Workspace"}
+          className="no-scrollbar hidden min-w-0 items-stretch gap-0.5 overflow-x-auto md:flex"
+        >
+          {items()}
         </nav>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      {/* Phones: the tabs move to a bar at the bottom of the screen. */}
+      <nav
+        aria-label={formId ? "Form" : "Workspace"}
+        className="no-scrollbar fixed inset-x-0 bottom-0 z-40 flex gap-1 overflow-x-auto bg-slate-100 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_rgba(15,23,42,0.06)] md:hidden"
+      >
+        {items(true)}
+      </nav>
+      {overlays}
+      <div className="flex shrink-0 items-stretch">
         <TopBarFormActions />
       </div>
     </header>

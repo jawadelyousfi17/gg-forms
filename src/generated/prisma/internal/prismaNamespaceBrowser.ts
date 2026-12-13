@@ -156,6 +156,7 @@ export const FormScalarFieldEnum = {
   publishedAt: 'publishedAt',
   cover: 'cover',
   icon: 'icon',
+  style: 'style',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

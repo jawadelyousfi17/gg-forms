@@ -236,8 +236,8 @@ export const SubmissionsTab = ({
         </div>
       </div>
 
-      {/* Stats: a plain row of numbers */}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Stats: soft cards with blue numbers */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard value={String(form.total)} title="Submissions" />
         <StatCard value={String(form.last7days)} title="Last 7 days" />
         <StatCard value={`${String(rate)}%`} title="Completion rate" />

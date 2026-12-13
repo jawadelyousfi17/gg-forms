@@ -13,10 +13,6 @@ export default function CheckboxResponse({
 }) {
   return (
     <div role="group" className="flex w-full flex-col gap-2">
-      <span className="text-sm text-muted-foreground">
-        Select all that apply
-        {value.length > 0 && ` · ${value.length} selected`}
-      </span>
       {options.map((option) => (
         <label key={option.id} htmlFor={option.id} className={choiceRowClass}>
           <span className={choiceMarkClass}>

@@ -23,6 +23,11 @@ import { after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  FormStyleSchema,
+  parseStyle,
+  type FormStyle,
+} from "@/lib/formStyle";
+import {
   ASSET_PATH,
   coverStyle,
   isAssetUrl,
@@ -834,6 +839,32 @@ export const deleteSubmission = async (submissionId: string) => {
   } catch (error) {
     console.log(error);
     return false;
+  }
+};
+
+/** A form's style for the Style panel, and whether this user may change it. */
+export const getFormStyle = async (formId: string) => {
+  const form = await getFormById(formId);
+  if (!form) return null;
+  const role = await getMyRole(form.organizationId);
+  return { style: parseStyle(form.style), canEdit: role === "ADMIN" };
+};
+
+/** Saves a form's look on its public page (font, accent, background, corners). */
+export const updateFormStyle = async (formId: string, style: FormStyle) => {
+  if (!(await isFormAdmin(formId))) return { ok: false, error: "Not allowed" };
+  const parsed = FormStyleSchema.safeParse(style);
+  if (!parsed.success) return { ok: false, error: "Invalid style" };
+  try {
+    await prisma.form.update({
+      where: { id: formId },
+      data: { style: parsed.data },
+    });
+    revalidatePath(`/f/${formId}`);
+    return { ok: true };
+  } catch (error) {
+    console.log(error);
+    return { ok: false, error: "Could not save the style" };
   }
 };
 

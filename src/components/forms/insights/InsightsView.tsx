@@ -111,16 +111,16 @@ const ChoiceBars = ({ rows, total, max }: ReturnType<typeof countChoices>) => (
   </div>
 );
 
-/** Shades of blue, darkest for the biggest option. */
+/** Shades of the accent (emerald), darkest for the biggest option. */
 const SHADES = [
-  "#1d4ed8",
-  "#3b82f6",
-  "#60a5fa",
-  "#93c5fd",
-  "#bfdbfe",
-  "#1e3a8a",
-  "#2563eb",
-  "#dbeafe",
+  "#047857",
+  "#10b981",
+  "#34d399",
+  "#6ee7b7",
+  "#a7f3d0",
+  "#064e3b",
+  "#059669",
+  "#d1fae5",
 ];
 
 /** Option counts as a donut with a legend beside it. */
